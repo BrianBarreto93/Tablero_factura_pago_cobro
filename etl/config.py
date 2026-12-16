@@ -7,7 +7,14 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 TABLA = "INVITADO_15.TBL_ENC_FACTURA_PAGO_COBRO"
 DIR_PERIODOS = RAIZ / "data" / "periodos"     # un JSON agregado por mes (histórico acumulado)
-SALIDA_JS = RAIZ / "tablero" / "datos.js"
+# Datos intermedios (no se publican): el tablero los lleva adentro del HTML
+DIR_SALIDA = RAIZ / "data" / "salida"
+SALIDA_JS = DIR_SALIDA / "datos.js"
+SALIDA_COMENTARIOS = DIR_SALIDA / "comentarios.js"
+SALIDA_BASE = DIR_SALIDA / "base.js"
+# Plantilla compilada por Vite (va a git: la corrida mensual no necesita Node) y el HTML único que se publica
+REACT_PLANTILLA = RAIZ / "tablero_react" / "compilado" / "tablero.html"
+SALIDA_HTML = RAIZ / "tablero" / "tablero_Factura.html"
 
 # Encuesta telefónica hecha por analistas. Nunca SELECT *: la tabla trae nombre, cédula y teléfono del cliente y el
 # nombre del analista. NOMBRE_CLIENTE y NOMBRE_ANALISTA se leen SOLO para taparlos en los comentarios (los analistas

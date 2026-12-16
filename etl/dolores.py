@@ -11,24 +11,50 @@ import pandas as pd
 
 from etl.limpiar import texto_opcion
 
-# clave: (proceso, momento, regla en palabras)
+# Vistas del tablero que muestran dolores: el estudio (proceso) al que pertenecen y los dos indicadores de sus rieles.
+# Cada riel dice de qué medidas de MEDIDAS_DOLOR (etl/agregar.py) sale: «nps» = prom/det/npsv, «a» = a_ok/a_val, «b» = b_ok/b_val.
+# En factura y pago «a» es el CSAT factura y «b» el CSAT pago; en cobranza «a» es el CSAT información y «b» el CSAT trato.
+VISTAS = {
+    "factura": {"nombre": "Factura", "proceso": "Factura y pago", "rieles": [("nps", "nps"), ("fsat", "a")]},
+    "pago": {"nombre": "Pago", "proceso": "Factura y pago", "rieles": [("nps", "nps"), ("psat", "b")]},
+    "cobranza": {"nombre": "Cobranza", "proceso": "Cobranza", "rieles": [("cinf", "a"), ("ctra", "b")]},
+}
+# Un dolor por clave: su estudio, la vista donde se muestra, el momento del recorrido, cómo se lee y la regla que lo marca.
+# Para agregar o quitar un dolor basta con tocar este dict (y RX o la marca de respuesta cerrada en marcar): el tablero lo
+# ubica solo en su vista. tests/test_etl.py exige que la vista exista y sea del mismo estudio.
 REGLAS = {
-    "va_no": ("Factura y pago", "Factura", "Valores acordes al plan = No"),
-    "entender": ("Factura y pago", "Factura", "Facilidad para entender la factura de 1 a 3"),
-    "no_llega": ("Factura y pago", "Factura", "Comentario: no le llega la factura"),
-    "sube": ("Factura y pago", "Factura", "Comentario: la factura sube o aumenta"),
-    "pagar": ("Factura y pago", "Pago", "Facilidad para pagar de 1 a 3"),
-    "lento": ("Factura y pago", "Pago", "Rapidez al pagar = 1 (la peor)"),
-    "confianza": ("Factura y pago", "Pago", "Seguridad al pagar = 1 (la peor)"),
-    "servicio": ("Factura y pago", "Servicio", "Comentario: el servicio falla (señal, internet, caídas)"),
-    "insisten": ("Cobranza", "Contacto", "Comentario: llamadas o mensajes de cobro excesivos"),
-    "maquina": ("Cobranza", "Contacto", "Comentario: cobra una grabación o una máquina"),
-    "ya_pague": ("Cobranza", "Pago", "Comentario: le siguen cobrando aunque ya pagó"),
-    "claridad": ("Cobranza", "Información", "Claridad de la información de 1 a 3"),
-    "valor": ("Cobranza", "Factura", "Comentario: cobran un valor que no reconoce o que subió"),
+    "va_no": {"proceso": "Factura y pago", "vista": "factura", "momento": "Factura", "regla": "Valores acordes al plan = No",
+              "titulo": "Lo que cobran no cuadra con mi plan", "ejemplo": "Le indican un valor y después resulta uno diferente."},
+    "entender": {"proceso": "Factura y pago", "vista": "factura", "momento": "Factura", "regla": "Facilidad para entender la factura de 1 a 3",
+                 "titulo": "No entiendo la factura", "ejemplo": "Es muy engorroso entender la factura cuando no se entienden los valores facturados."},
+    "no_llega": {"proceso": "Factura y pago", "vista": "factura", "momento": "Factura", "regla": "Comentario: no le llega la factura",
+                 "titulo": "La factura no me llega", "ejemplo": "No recibe factura, solo mensajes de pago."},
+    "sube": {"proceso": "Factura y pago", "vista": "factura", "momento": "Factura", "regla": "Comentario: la factura sube o aumenta",
+             "titulo": "La factura sube sin aviso", "ejemplo": "Le dicen un valor y a los 3 meses sube."},
+    "pagar": {"proceso": "Factura y pago", "vista": "pago", "momento": "Pago", "regla": "Facilidad para pagar de 1 a 3",
+              "titulo": "Pagar no es fácil", "ejemplo": "Para pagar por Nequi se le dificulta porque no le permite continuar con el proceso."},
+    "lento": {"proceso": "Factura y pago", "vista": "pago", "momento": "Pago", "regla": "Rapidez al pagar = 1 (la peor)",
+              "titulo": "El pago tarda o no se confirma", "ejemplo": "El sistema tarda en confirmar el pago."},
+    "confianza": {"proceso": "Factura y pago", "vista": "pago", "momento": "Pago", "regla": "Seguridad al pagar = 1 (la peor)",
+                  "titulo": "Pagar no me da confianza", "ejemplo": "El canal de pago no genera suficiente confianza."},
+    "servicio": {"proceso": "Factura y pago", "vista": "pago", "momento": "Servicio", "regla": "Comentario: el servicio falla (señal, internet, caídas)",
+                 "titulo": "Pago por un servicio que falla", "ejemplo": "El servicio de hogar, la señal es muy intermitente."},
+    "insisten": {"proceso": "Cobranza", "vista": "cobranza", "momento": "Contacto", "regla": "Comentario: llamadas o mensajes de cobro excesivos",
+                 "titulo": "Me llaman demasiado", "ejemplo": "Uno se pasa un día de la factura y lo bombardean con llamadas."},
+    "maquina": {"proceso": "Cobranza", "vista": "cobranza", "momento": "Contacto", "regla": "Comentario: cobra una grabación o una máquina",
+                "titulo": "Me cobra una máquina", "ejemplo": "Lo llaman y son bots; le gustaría que el contacto fuera más humano."},
+    "ya_pague": {"proceso": "Cobranza", "vista": "cobranza", "momento": "Pago", "regla": "Comentario: le siguen cobrando aunque ya pagó",
+                 "titulo": "Me cobran aunque ya pagué", "ejemplo": "Paga el servicio, pero le siguen cobrando así ya haya pagado."},
+    "claridad": {"proceso": "Cobranza", "vista": "cobranza", "momento": "Información", "regla": "Claridad de la información de 1 a 3",
+                 "titulo": "No me explican qué debo ni por qué", "ejemplo": "Le comentaron solo el saldo y no le aclararon a qué se deben las alzas en la factura."},
+    "valor": {"proceso": "Cobranza", "vista": "cobranza", "momento": "Factura", "regla": "Comentario: cobran un valor que no reconoce o que subió",
+              "titulo": "Me cobran un valor que no reconozco", "ejemplo": "Le ofrecieron un servicio y le están cobrando otro valor totalmente diferente."},
 }
 CLAVES = list(REGLAS)
-POR_PROCESO = {p: [k for k, r in REGLAS.items() if r[0] == p] for p in ("Factura y pago", "Cobranza")}
+POR_PROCESO = {p: [k for k, r in REGLAS.items() if r["proceso"] == p] for p in ("Factura y pago", "Cobranza")}
+POR_VISTA = {v: [k for k, r in REGLAS.items() if r["vista"] == v] for v in VISTAS}
+# «al menos un dolor de la vista» (techo «sin ningún dolor» de cada vista)
+ALGUNO = {v: "alguno_" + v for v in VISTAS}
 
 TEXTOS = {
     "Factura y pago": ["NPS_PROFUNDIZACION1", "CES1_CLASIFICACION1", "VALORES_ACORDES_CLASIFICACION1", "CES2_CLASIFICACION1",
@@ -68,7 +94,7 @@ def _texto(crudo, i, cols):
 
 
 def marcar(crudo, d):
-    """DataFrame booleano (encuesta × dolor) + 'alguno_fp' / 'alguno_cob' (al menos un dolor del proceso)."""
+    """DataFrame booleano (encuesta × dolor) + 'alguno_<vista>' (al menos un dolor de esa vista)."""
     m = pd.DataFrame(False, index=d.index, columns=CLAVES)
     fp, cob = d.proceso == "Factura y pago", d.proceso == "Cobranza"
     m["va_no"] = fp & (d.va == 0)
@@ -87,8 +113,8 @@ def marcar(crudo, d):
         for k in POR_PROCESO[proc]:
             if k in RX and RX[k].search(t):
                 m.at[i, k] = True
-    m["alguno_fp"] = m[POR_PROCESO["Factura y pago"]].any(axis=1)
-    m["alguno_cob"] = m[POR_PROCESO["Cobranza"]].any(axis=1)
+    for v, k in ALGUNO.items():
+        m[k] = m[POR_VISTA[v]].any(axis=1) if POR_VISTA[v] else False
     return m
 
 

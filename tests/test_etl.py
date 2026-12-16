@@ -254,25 +254,26 @@ def test_brm_compara_sin_saltos_y_detecta_cambios():
 
 
 # ---------------------------------------------------------------- salida real (después de etl.construir)
-TAB = RAIZ / "tablero"
+from etl.config import SALIDA_BASE, SALIDA_COMENTARIOS, SALIDA_HTML, SALIDA_JS  # noqa: E402
+
+
+def _js(ruta, var):
+    t = ruta.read_text(encoding="utf-8")
+    return json.loads(t[len(f"window.{var}="):].rstrip().rstrip(";"))
 
 
 def _datos():
-    js = (TAB / "datos.js").read_text(encoding="utf-8")
-    return json.loads(js[len("window.DATOS="):].rstrip().rstrip(";"))
+    return _js(SALIDA_JS, "DATOS")
 
 
 def _textos_salida():
     """Comentarios de comentarios.js y columnas de texto abierto de la base descargable."""
-    js = (TAB / "comentarios.js").read_text(encoding="utf-8")
-    com = json.loads(js[len("window.COMENTARIOS="):].rstrip().rstrip(";"))
+    com = _js(SALIDA_COMENTARIOS, "COMENTARIOS")
     it = com["campos"].index("texto")
     out = [f[it] for f in com["filas"]]
     cols = _datos()["base"]["columnas"]
     abiertas = [cols.index(c) for c in ABIERTAS.values()]
-    for p in (TAB / "base").glob("*.js"):
-        t = p.read_text(encoding="utf-8")
-        filas = json.loads(t[t.index("=", t.index("]")) + 1:].rstrip().rstrip(";"))
+    for filas in _js(SALIDA_BASE, "BASE").values():
         out += [f[i] for f in filas for i in abiertas if f[i]]
     return out
 
@@ -350,3 +351,53 @@ def test_marcar_comentario_dolores():
     assert not dolores.marcar_comentario(dict(fp, nps=10, pregunta="NPS_PROFUNDIZACION1", texto="Todo bien")) & bit("va_no")
     # los dolores de cobranza no se marcan en factura y pago
     assert not dolores.marcar_comentario(dict(fp, va=1, pregunta="SUGERENCIA", texto="Me llaman todo el día")) & bit("insisten")
+
+
+def test_dolores_en_su_estudio_y_su_vista():
+    """Cada dolor dice su estudio y su vista; la vista existe y es del mismo estudio. Un dolor nuevo mal ubicado detiene la corrida."""
+    assert dolores.REGLAS, "sin dolores"
+    for k, r in dolores.REGLAS.items():
+        assert {"proceso", "vista", "momento", "regla", "titulo", "ejemplo"} <= set(r), k
+        assert r["vista"] in dolores.VISTAS, f"{k}: vista desconocida {r['vista']}"
+        assert dolores.VISTAS[r["vista"]]["proceso"] == r["proceso"], f"{k}: la vista {r['vista']} es de otro estudio"
+        assert k in dolores.RX or k in dolores._CERRADA, f"{k}: sin regla que lo marque"
+    assert dolores.REGLAS["servicio"]["vista"] == "pago"
+    assert set(dolores.POR_VISTA["factura"]) == {"va_no", "entender", "no_llega", "sube"}
+    assert set(dolores.POR_VISTA["cobranza"]) == set(dolores.POR_PROCESO["Cobranza"])
+    for v, x in dolores.VISTAS.items():
+        assert len(x["rieles"]) == 2 and all(m in ("nps", "a", "b") for _, m in x["rieles"]), v
+
+
+def test_dolores_marcan_alguno_por_vista():
+    cr = _crudo()
+    d = limpiar(cr)
+    m = dolores.marcar(cr, d)
+    for v, k in dolores.ALGUNO.items():
+        assert (m[k] == m[dolores.POR_VISTA[v]].any(axis=1)).all(), v
+
+
+def test_dolores_csat_pago_en_factura_y_pago():
+    """En factura y pago el segundo riel de los dolores es el CSAT pago; en cobranza, el CSAT trato."""
+    cr = _crudo()
+    d = limpiar(cr)
+    b = agregar._base_dolor(d)
+    fp = d.proceso == "Factura y pago"
+    assert (b.loc[fp, "b_val"] == d.loc[fp, "psat"].notna().astype(int)).all()
+    assert (b.loc[~fp, "b_ok"] == (d.loc[~fp, "ctra"] >= 4).astype(int)).all()
+
+
+def test_catalogo_de_dolores_en_la_salida():
+    dl = _datos()["dolores"]
+    assert set(dl["catalogo"]) == set(dolores.REGLAS) and set(dl["vistas"]) == set(dolores.VISTAS)
+    assert all(dl["catalogo"][k]["vista"] in dl["vistas"] for k in dl["catalogo"])
+
+
+def test_html_autocontenido():
+    """El tablero es un solo HTML: no pide archivos (scripts, estilos, imágenes, fuentes) ni hace fetch/import."""
+    h = SALIDA_HTML.read_text(encoding="utf-8")
+    assert not re.findall(r'<(?:script|link|img|iframe|source)\b[^>]*\b(?:src|href)\s*=\s*"(?!data:|#)[^"]+"', h)
+    assert not re.findall(r'url\(\s*["\']?(?!data:|#|["\']?\))[^)"\']+', h)
+    assert not re.search(r"\bfetch\(|\bimport\(|XMLHttpRequest|new Worker", h)
+    for var in ("DATOS", "COMENTARIOS", "BASE"):
+        assert f"window.{var}=" in h, var
+    assert "</script" not in h.split("window.DATOS=", 1)[1].split("</script>", 1)[0]
