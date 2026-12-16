@@ -56,15 +56,24 @@ export function Carrusel({c, lentes, proc, titulo = 'La voz del cliente'}) {
 // ------------------------------------------------------------ vista Voces: nube de comentarios
 const GRUPOS = [['Factura y pago', ['det', 'pro', 'fmal', 'fbien', 'fdif', 'ffac', 'vano', 'vasi', 'pmal', 'pbien', 'pdif', 'pfac', 'seg1', 'seg23', 'rap1', 'rap23']],
   ['Cobranza', ['imal', 'ibien', 'tmal', 'tbien', 'cnoc', 'cclar']]];
+// grupos de NPS y de satisfacción de quien escribe el comentario
+const grupoNps = (v, g) => v.nps != null && (g === 'p' ? v.nps >= 9 : g === 'n' ? v.nps >= 7 && v.nps <= 8 : v.nps <= 6);
+function grupoSat(v, M) {
+  const ks = v.r[M.DI.proceso] === M.FP ? ['fsat', 'psat'] : ['cinf', 'ctra'];
+  const ns = ks.map((k) => v[k]).filter((x) => x >= 1 && x <= 5);
+  return !ns.length ? null : ns.some((x) => x <= 3) ? 'i' : 's';
+}
 export function VistaVoces({c}) {
   const {M, st, C, alcance, etqM} = c;
   const [qIn, setQIn] = useState(''), [q, setQ] = useState(''), [lente, setLente] = useState(''), [proc, setProc] = useState('t'), [cat, setCat] = useState(null), [palabra, setPalabra] = useState(null);
+  const [gNps, setGNps] = useState('t'), [gSat, setGSat] = useState('t');
   useEffect(() => { const t = setTimeout(() => setQ(qIn.trim()), 250); return () => clearTimeout(t); }, [qIn]);
   const pr = proc === 't' ? null : +proc;
   const base = useMemo(() => {
     if (!C) return null;
     const L = lente ? LENTES[lente] : null, qn = norm(q), visto = {}, ip = M.D.dims.length;
     const items = C.filter((v) => {
+      if ((gNps !== 't' && !grupoNps(v, gNps)) || (gSat !== 't' && grupoSat(v, M) !== gSat)) return false;
       if (!v.nube || !((!L || (L.pred(v) && L.preg.indexOf(v.preg) >= 0)) && M.pasa(v.r, st, {proceso: pr}) && (!qn || norm(v.nube).indexOf(qn) >= 0))) return false;
       // el mismo texto de una encuesta pegado en dos preguntas cuenta una vez
       const k = v.r.slice(0, ip).join('|') + '|' + norm(v.nube).replace(/\W+/g, ' ').trim(), p = visto[k];
@@ -74,8 +83,8 @@ export function VistaVoces({c}) {
     }).map((v) => ({r: v.r, texto: v.nube, nps: v.nps, cinf: v.cinf, ctra: v.ctra, fsat: v.fsat, preg: v.preg}));
     const cn = cfgNube(items, M.DI.proceso);
     return {items, cfg: cn.cfg, aj: cn.aj, an: analizar(items, cn.cfg)};
-  }, [C, lente, q, pr, st]);
-  useEffect(() => { setCat(null); setPalabra(null); }, [lente, q, pr, st]);
+  }, [C, lente, q, pr, st, gNps, gSat]);
+  useEffect(() => { setCat(null); setPalabra(null); }, [lente, q, pr, st, gNps, gSat]);
   const sub = useMemo(() => {
     if (!base) return null;
     const items = cat ? base.items.filter((v) => v._nb.cats.indexOf(cat) >= 0) : base.items;
@@ -91,7 +100,7 @@ export function VistaVoces({c}) {
     <>
       <section className="hero hero-s">
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
-        <span className="paso">Voces · {alcance} · {etqM}</span>
+        <span className="paso">Voz del cliente · {alcance} · {etqM}</span>
         <h2>Lo que más repiten <em className="em">{base ? f0(base.items.length) : '…'}</em> comentarios</h2>
         <p className="lede">Cada comentario se clasifica en uno o varios temas según lo que dice. El tamaño de una palabra es cuántos la mencionan y su color, la nota de quienes la usan frente al promedio (recomendación 0–10 en factura y pago; satisfacción con la información 1–5 en cobranza).</p>
       </section>
@@ -104,6 +113,9 @@ export function VistaVoces({c}) {
               {GRUPOS.map(([g, ls]) => <optgroup key={g} label={g}>{ls.map((l) => <option key={l} value={l}>{LENTES[l].t}</option>)}</optgroup>)}
             </select>
             <Selector id="nb-proc" aria="Estudio" val={proc} set={setProc} ops={[['t', 'Ambos estudios'], [String(M.FP), 'Factura y pago'], [String(M.COB), 'Cobranza']]} />
+            <Selector id="nb-nps" aria="Grupo de NPS" val={gNps} set={setGNps} ops={[['t', 'NPS: todos'], ['p', 'Promotores'], ['n', 'Neutros'], ['d', 'Detractores']]} />
+            <Selector id="nb-sat" aria="Grupo de satisfacción" val={gSat} set={setGSat} ops={[['t', 'CSAT: todos'], ['s', 'Satisfechos'], ['i', 'Insatisfechos']]} />
+            <Info>NPS: promotores 9–10, neutros 7–8, detractores 0–6 (cobranza no pregunta recomendación). CSAT de su estudio (factura y pago: valor facturado y pago; cobranza: información y trato): insatisfecho si califica 1 a 3 alguna, satisfecho si da 4 o 5 en todas las que respondió.</Info>
           </div>
         </header>
         {!sub ? <div className="nb-esq"><div className="esqueleto" /><div className="esqueleto" /></div> : (

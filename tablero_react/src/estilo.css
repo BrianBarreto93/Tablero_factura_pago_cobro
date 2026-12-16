@@ -82,7 +82,6 @@ code{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:
 .dock button[aria-selected=true]{color:#fff}
 .dock .ico{position:relative;z-index:1}
 .dock-t{position:relative;z-index:1;opacity:0;transition:opacity .2s}
-.dock-t small{margin-left:7px;font:800 10px var(--f);letter-spacing:.06em;opacity:.7}
 .dock:hover .dock-t,.dock:focus-within .dock-t{opacity:1}
 .dock-on{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:20px;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));box-shadow:0 8px 20px -6px var(--rojo)}
 .badge{position:absolute;left:26px;top:4px;z-index:2;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ojo);color:#111;font:800 10px/16px var(--f);text-align:center}
@@ -532,12 +531,15 @@ code{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:
 .g.sin-g{gap:22px}
 .sub-t{margin:4px 0 2px;font:800 13px var(--f);color:var(--ink-2)}
 .sub-t small{font-weight:600;color:var(--ink-3)}
+/* cifra del indicador al lado del título de su gráfico (sigue a los filtros) */
+.tit-v{margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--rojo-velo);color:var(--rojo-txt);font-weight:800;font-size:.85em;white-space:nowrap;vertical-align:1px}
+.dol-var{font-size:12px;letter-spacing:-.1em;color:var(--ink-2);cursor:help}
 .tend-ley small{margin-left:4px;color:var(--ink-3);font-weight:600}
 .tm-ejes line.cero{stroke:var(--line-2)}
 
 /* ===== Divergentes, apiladas y waffle ===== */
 .dv{display:grid;gap:9px}
-.dv-f{display:grid;grid-template-columns:86px minmax(0,1fr) 96px;gap:10px;align-items:center}
+.dv-f{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center}
 .dv-n{display:grid;font:800 12px/1.2 var(--f)}
 .dv-n small{font:600 10.5px var(--f);color:var(--ink-3)}
 .dv-b{position:relative;height:26px;border-radius:7px;background:var(--panel-2)}
@@ -725,15 +727,6 @@ mark{background:var(--ojo-f);color:inherit;border-radius:3px;padding:0 1px}
 .al{grid-template-columns:4px minmax(0,1fr) auto}
 .al-p{grid-row:1}
 
-/* ===== Guía ===== */
-.lista-g{margin:0;padding-left:18px;display:grid;gap:8px;font-size:13px;line-height:1.55;color:var(--ink-2)}
-.lista-g b{color:var(--ink)}
-.defs{margin:0;display:grid;gap:8px}
-.defs div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;font-size:12.5px}
-.defs dt{font:800 12.5px var(--f);display:grid}
-.defs dt small{font-weight:600;color:var(--ink-3);font-size:10.5px}
-.defs dd{margin:0;color:var(--ink-2)}
-.panel>.tour-btn{align-self:flex-start}
 
 /* ===== Pantallas medianas, Tableau (1250×750 y 1000×800) y celular ===== */
 @media (max-width:1320px){

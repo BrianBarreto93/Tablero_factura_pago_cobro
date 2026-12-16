@@ -87,10 +87,11 @@ function CuentaSvg({v, d = 1, suf = '', ...props}) {
 
 // ------------------------------------------------------------ variación en píldora: aquí subir es bueno en todos los indicadores.
 // sig = false → dentro del margen de error (gris «estable»); sube = 'neutro' para volúmenes
+// sube = 'bien' (subir es mejora), 'mal' (subir empeora: dolores) o 'neutro' (volúmenes)
 export function Var({d, unidad = 'pp', dec = 1, sube = 'bien', sig = true}) {
   if (d == null || !isFinite(d)) return <span className="var nada">—</span>;
   const igual = Math.abs(d) < Math.pow(10, -dec) / 2;
-  const c = sube === 'neutro' ? 'neutro' : igual || !sig ? 'estable' : d > 0 ? 'sube' : 'baja';
+  const c = sube === 'neutro' ? 'neutro' : igual || !sig ? 'estable' : (d > 0) === (sube !== 'mal') ? 'sube' : 'baja';
   const flecha = igual ? '■' : d > 0 ? '▲' : '▼';
   return (
     <span className={'var ' + c}>

@@ -1,19 +1,28 @@
 // dolores.jsx · dolores del cliente de UNA vista. El catálogo viene del ETL (DATOS.dolores.catalogo: cada dolor dice su estudio y
 // su vista), así un dolor nuevo aparece solo en su vista y uno que desaparece se va sin tocar el front.
 // Cada dolor: cuántas encuestas lo viven, y en los dos indicadores de la vista (rieles) la cifra con el dolor y sin él (pesas).
-// Puntos en juego = lo que subiría el indicador del estudio si quienes lo viven calificaran como quienes no (parte × brecha).
+// A la derecha, el cambio del % que lo vive frente al periodo anterior (subir es malo). Puntos en juego (en el cursor) = lo que subiría el indicador del estudio si quienes lo viven calificaran como quienes no (parte × brecha).
 // Clic en un dolor = lo resalta, apaga el resto y marca «X sin este dolor»; el globo abre «Lo que más repiten».
 import {useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {f0, fN} from './formato.js';
+import {etqCorta, f0, fN} from './formato.js';
+import {anterior} from './logica.js';
 import {analizar, similares} from './nube.js';
 import {cfgNube} from './comentarios.js';
-import {Ico, Info, Selector, useTip} from './ui.jsx';
+import {Ico, Info, Selector, Var, useTip} from './ui.jsx';
 
 export function Dolores({c, vista, herr}) {
   const {M, st, C} = c, VI = M.vistaDol(vista);
   const tip = useTip(), [rango, setRango] = useState('meses'), [sel, setSel] = useState(null), [voz, setVoz] = useState(null);
   const R = useMemo(() => M.calcDolores(M.filasDolor(st, vista, rango), vista), [st, vista, rango]);
+  // mismo cálculo en el periodo anterior: cambio del % de encuestas que viven cada dolor (significativo si sale del margen al 95 %)
+  const ant = anterior(st.meses);
+  const RA = useMemo(() => (ant ? M.calcDolores(M.filasDolor(Object.assign({}, st, {meses: ant}), vista, rango), vista) : null), [st, vista, rango]);
+  const pA = {};
+  if (RA && RA.n) RA.dol.forEach((d) => { pA[d.k] = d.pct; });
+  const ic = (p, n) => 196 * Math.sqrt((p / 100) * (1 - p / 100) / n);
+  const varDol = (d) => (pA[d.k] == null || !R.n ? null : {d: d.pct - pA[d.k], sig: Math.abs(d.pct - pA[d.k]) > Math.sqrt(Math.pow(ic(d.pct, R.n), 2) + Math.pow(ic(pA[d.k], RA.n), 2))});
+  const etA = ant ? etqCorta(M.PER, ant) : 'el periodo anterior';
   const nomR = R.rieles.map((x) => M.IND[x[0]].corto), uR = R.rieles.map((x) => M.unidad(x[0]));
   const lista = R.dol.filter((d) => d.n > 0).sort((a, b) => (b.rieles[0].pts || 0) - (a.rieles[0].pts || 0) || b.n - a.n);
   const sinCasos = R.dol.filter((d) => !d.n);
@@ -35,7 +44,7 @@ export function Dolores({c, vista, herr}) {
       <header>
         <div>
           <h3>Dolores del cliente · {VI.nombre}</h3>
-          <p className="sub">Estudio {VI.proceso} · {R.n ? f0(R.n) + ' encuestas' : 'sin encuestas'} · ordenados por puntos de {nomR[0]} en juego.
+          <p className="sub">Estudio {VI.proceso} · {R.n ? f0(R.n) + ' encuestas' : 'sin encuestas'} · ordenados por lo que le quitan al {nomR[0]} · a la derecha, cambio frente a {etA}.
             {techo != null && R.tot[0] != null && <> Sin ninguno de estos dolores, el {nomR[0]} sería <b>{fN(techo, 1)}</b> (hoy {fN(R.tot[0], 1)}).</>}</p>
         </div>
         <div className="dol-herr">{herr}<Selector id={'dol-r' + vista} aria="Periodo de los dolores" val={rango} set={setRango} ops={[['meses', 'Meses elegidos'], ['acum', 'Año corrido']]} /></div>
@@ -45,10 +54,10 @@ export function Dolores({c, vista, herr}) {
           <div className="dol-cab" aria-hidden="true">
             <span>Dolor</span><span>Lo viven</span>
             {R.rieles.map((x, j) => <span key={j}>{nomR[j]}: <i className="pt con" /> con · <i className="pt sin" /> sin</span>)}
-            <span>En juego</span>
+            <span className="dol-var" title={'Cambio del % que vive el dolor frente a ' + etA}>▲▼</span>
           </div>
           {lista.map((d, i) => {
-            const on = sel === d.k, def = CAT[d.k] || {titulo: d.k};
+            const on = sel === d.k, def = CAT[d.k] || {titulo: d.k}, vr = varDol(d);
             return (
               <motion.div key={d.k} role="listitem" className={'dol-f' + (on ? ' on' : '')} layout initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} transition={{delay: i * 0.04}}
                 onClick={() => { setSel(on ? null : d.k); if (on) setVoz(null); }} tabIndex={0}
@@ -77,7 +86,11 @@ export function Dolores({c, vista, herr}) {
                   </span>
                 ))}
                 <span className="dol-pts">
-                  {d.rieles[0].pts != null ? <span className="var sube" title={'Puntos de ' + nomR[0] + ' que recuperaría el estudio'}>+{fN(d.rieles[0].pts, 1)} {uR[0]}</span> : <span className="var nada">—</span>}
+                  <span {...tip(<><div className="t">{def.titulo}</div>Lo vive el {fN(d.pct, 1)} %{vr ? <> · {etA}: {fN(pA[d.k], 1)} %</> : ' · sin periodo anterior para comparar'}
+                    {vr && !vr.sig ? <><br />Dentro del margen de error.</> : null}
+                    {d.rieles[0].pts != null ? <><br />Si desapareciera, el {nomR[0]} subiría {fN(d.rieles[0].pts, 1)} {uR[0]}.</> : null}</>)}>
+                    <Var d={vr ? vr.d : null} unidad="pp" sube="mal" sig={!!vr && vr.sig} />
+                  </span>
                   {C && C.length > 0 && C.dlClaves.indexOf(d.k) >= 0 && (
                     <button type="button" className="dol-com" aria-label={'Lo que más repiten quienes viven «' + def.titulo + '»'} title="Lo que más repiten"
                       onClick={(e) => { e.stopPropagation(); setSel(d.k); setVoz(voz === d.k ? null : d.k); }}><Ico k="voces" /></button>
@@ -100,7 +113,7 @@ export function Dolores({c, vista, herr}) {
       <p className="nota dol-pie">
         <i className="pt con" /> con el dolor · <i className="pt sin" /> sin él · <i className="pesa-tot-l" /> total del estudio · punto hueco = menos de {M.NMIN} respuestas.
         {sinCasos.length > 0 && <> {sinCasos.length === 1 ? 'Un dolor del catálogo no tiene' : sinCasos.length + ' dolores del catálogo no tienen'} casos con estos filtros: {sinCasos.map((d) => (CAT[d.k] || {}).titulo).join(', ')}.</>}
-        <Info>Cada dolor sale de una regla sobre las respuestas cerradas o del texto del comentario (catálogo del ETL). Una encuesta puede vivir varios. «En juego» = parte de las respuestas que lo viven × (cifra sin el dolor − cifra con el dolor): lo que subiría el indicador si esas personas calificaran como el resto. Es una hipótesis, no una causa probada.</Info>
+        <Info>Cada dolor sale de una regla sobre las respuestas cerradas o del texto del comentario (catálogo del ETL). Una encuesta puede vivir varios. ▲▼ = cambio del % de encuestas que viven el dolor frente al periodo anterior (rojo = sube fuera del margen de error, verde = baja). El orden usa los puntos en juego = parte de las respuestas que lo viven × (cifra sin el dolor − cifra con el dolor): lo que subiría el indicador si esas personas calificaran como el resto. Es una hipótesis, no una causa probada.</Info>
       </p>
     </section>
   );

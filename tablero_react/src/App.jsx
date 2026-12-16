@@ -1,4 +1,4 @@
-// App.jsx · esqueleto: banner, dock de vistas, barra de filtros de vidrio, enrutado por #vista, teclado (1–6, ?, Esc), tema
+// App.jsx · esqueleto: banner, dock de vistas, barra de filtros de vidrio, enrutado por #vista, teclado (1–5, ?, Esc), tema
 // guardado, descarga de la base con los filtros activos, cajón de alarmas y recorrido guiado al entrar.
 import {Component, useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -9,7 +9,6 @@ import {Ico, Selector, TipProvider} from './ui.jsx';
 import {Lista, MesPicker, encaja, pop, useFuera} from './filtros.jsx';
 import {CajonAlertas, Resumen, VistaEstudio} from './vistas.jsx';
 import {VistaVoces} from './voces.jsx';
-import {Guia} from './guia.jsx';
 import {Tutorial, mostrarAlEntrar} from './tutorial.jsx';
 import {cargar} from './comentarios.js';
 import {crear} from './exportar.js';
@@ -20,7 +19,7 @@ const CLAVE_TEMA = 'fpc-tema';
 const reducido = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const TABS = [
   {k: 'resumen', nom: 'Resumen'}, {k: 'factura', nom: 'Factura'}, {k: 'pago', nom: 'Pago'},
-  {k: 'cobranza', nom: 'Cobranza'}, {k: 'voces', nom: 'Voces'}, {k: 'guia', nom: 'Guía'},
+  {k: 'cobranza', nom: 'Cobranza'}, {k: 'voces', nom: 'Voz del cliente'},
 ];
 
 export default function App() {
@@ -93,7 +92,7 @@ function Tablero() {
     if (location.hash.slice(1) !== k) history.replaceState(null, '', '#' + k);
     if (!anc) window.scrollTo({top: 0, behavior: reducido() ? 'auto' : 'smooth'});
   };
-  // Teclas: 1–6 vistas · ? recorrido (nada de esto mientras se escribe)
+  // Teclas: 1–5 vistas · ? recorrido (nada de esto mientras se escribe)
   useEffect(() => {
     const f = (e) => {
       if (tour) return;
@@ -184,7 +183,6 @@ function Tablero() {
             <Escudo key={tab}>
               {tab === 'resumen' ? <Resumen c={c} />
                 : tab === 'voces' ? <VistaVoces c={c} />
-                  : tab === 'guia' ? <Guia c={c} />
                     : <VistaEstudio c={c} v={tab} />}
             </Escudo>
           </motion.div>
@@ -207,14 +205,14 @@ function Dock({tab, ir}) {
             const on = tab === t.k;
             return (
               <button type="button" key={t.k} role="tab" id={'t-' + t.k} aria-controls={'p-' + t.k} aria-selected={on} tabIndex={on ? 0 : -1}
-                onClick={() => ir(t.k)} title={t.nom + ' · tecla ' + (i + 1)}
+                onClick={() => ir(t.k)} title={t.nom}
                 onKeyDown={(e) => {
                   const j = ['ArrowDown', 'ArrowRight'].indexOf(e.key) >= 0 ? (i + 1) % TABS.length : ['ArrowUp', 'ArrowLeft'].indexOf(e.key) >= 0 ? (i - 1 + TABS.length) % TABS.length : -1;
                   if (j >= 0) { e.preventDefault(); ir(TABS[j].k); document.getElementById('t-' + TABS[j].k).focus(); }
                 }}>
                 {on && <motion.span className="dock-on" layoutId="dock-on" transition={{type: 'spring', stiffness: 420, damping: 34}} />}
                 <Ico k={t.k} />
-                <span className="dock-t">{t.nom}<small>{i + 1}</small></span>
+                <span className="dock-t">{t.nom}</span>
               </button>
             );
           })}

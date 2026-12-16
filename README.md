@@ -134,10 +134,13 @@ y los KPI caben enteros en la primera pantalla. También se revisa a 1100 (Avanz
   de indicadores mes a mes (bandas por estudio, +/−, dos meses anteriores, variación en píldora, orden por columna,
   resumen al pasar el cursor; clic en una fila lleva a su vista) y dolores generales: Factura y pago (los de las vistas
   Factura y Pago juntos, con NPS y CSAT factura) o Cobranza.
-- **Factura · Pago · Cobranza**: encabezado con la cifra clave, KPI con anillo, gráficos de cada estudio y **Dolores del
+- **Factura · Pago · Cobranza**: encabezado con la cifra clave, KPI con anillo, gráficos de cada estudio (solo el total con
+  los filtros, la cifra de su indicador al lado del título) y **Dolores del
   cliente de esa vista** (sale del catálogo del ETL), con resaltado «X sin este dolor» y «Lo que más repiten».
-- **Voces**: nube de palabras y comentarios. **Guía**: recorrido guiado (tecla ?), definiciones y supuestos.
-- Teclas 1–6, `#vista` en la URL, tema claro/oscuro guardado, `prefers-reduced-motion`. Hogar en azul, Móvil en naranja.
+- Los dolores muestran a la derecha el cambio del % que los vive frente al periodo anterior (▲ rojo = sube fuera del margen).
+- **Voz del cliente**: nube de palabras y comentarios, con filtros de estudio, grupo de NPS (promotor · neutro · detractor)
+  y de CSAT (satisfecho · insatisfecho). El recorrido guiado se abre con el botón ? o la tecla ?.
+- Teclas 1–5, `#vista` en la URL, tema claro/oscuro guardado, `prefers-reduced-motion`. Hogar en azul, Móvil en naranja.
 
 ### Definiciones
 

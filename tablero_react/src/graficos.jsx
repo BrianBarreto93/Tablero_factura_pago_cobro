@@ -11,7 +11,7 @@ const Ley = ({items}) => (
 );
 
 // ------------------------------------------------------------ 1–5 centrado en el 3: a la izquierda lo malo, a la derecha lo bueno
-// grupos = [{nombre, cuentas: [c1..c5], fin}]
+// grupos = [{nombre, cuentas: [c1..c5]}]
 const T5 = [0, 0.22, 0.5, 0.78, 1];
 export function Divergente({grupos, etiquetas = ['1 · la peor', '2', '3', '4', '5 · la mejor']}) {
   const tip = useTip();
@@ -41,7 +41,6 @@ export function Divergente({grupos, etiquetas = ['1 · la peor', '2', '3', '4', 
                 );
               })}
             </div>
-            <span className="dv-fin">{g.fin}</span>
           </div>
         );
       })}
@@ -69,7 +68,6 @@ export function Apiladas({grupos, etiquetas, tonos}) {
               </motion.b>
             ))}
           </div>
-          <span className="dv-fin">{g.fin}</span>
         </div>
       ))}
       <Ley items={etiquetas.map((t, i) => [t, tono(tonos[i])])} />
@@ -100,7 +98,7 @@ export function Waffle({grupos, etiquetas, tonos}) {
                     {...tip(<><div className="t">{g.nombre} · {etiquetas[c]}</div>{fN(pct(g.cuentas[c], g.t), 1)} % · {f0(g.cuentas[c])} de {f0(g.t)}</>)} />
                 ))}
               </div>
-              <figcaption><b>{g.nombre}</b>{g.fin}<small>n {f0(g.t)}</small></figcaption>
+              <figcaption><b>{g.nombre}</b><small>n {f0(g.t)}</small></figcaption>
             </figure>
           );
         })}

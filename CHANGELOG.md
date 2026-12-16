@@ -1,5 +1,15 @@
 # Cambios
 
+## 2026-12-16 · v6.2
+
+- Menú de vistas sin números; «Voces» pasa a «Voz del cliente» y se quita la vista Guía (queda el recorrido guiado con ?).
+- Voz del cliente: filtros de grupo de NPS (promotores, neutros, detractores) y de CSAT (satisfechos, insatisfechos).
+- Gráficos de barras y de cuadritos de Factura, Pago y Cobranza: solo el total con los filtros del tablero y la cifra del
+  indicador al lado del título.
+- Factura: vuelven «Por qué no cuadran los valores» y «Qué cuesta entender de la factura».
+- Dolores: la columna «En juego» pasa a ▲▼, el cambio del % que vive el dolor frente al periodo anterior (los puntos en
+  juego quedan al pasar el cursor y siguen dando el orden).
+
 ## 2026-12-16 · v6.1
 
 - «CES» pasa a «Facilidad» en todo el tablero (KPI, tendencia, tabla, guía y recorrido).

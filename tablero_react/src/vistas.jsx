@@ -198,17 +198,14 @@ export function VistaEstudio({c, v}) {
   const {M, st, ms, per, pm, alcance, etqM, onFiltrar} = c, F = CONF[v], VI = M.vistas[v], P = M.PROC.indexOf(VI.proceso);
   const idx = useMemo(() => M.filas(st, {proceso: P}), [st, P]);
   const a = useMemo(() => M.sumar(idx), [idx]);
-  const gr = useMemo(() => {
-    const hs = st.negocio == null ? M.NEG.map((_, h) => h) : [st.negocio];
-    const g = hs.map((h) => ({nombre: M.NEG[h], a: M.sumar(M.filas(Object.assign({}, st, {negocio: h}), {proceso: P}))}));
-    return st.negocio == null ? g.concat([{nombre: 'Total', a}]) : g;
-  }, [st, P]);
+  // los gráficos muestran solo el total con los filtros; la cifra de su indicador va al lado del título
+  const gr = [{nombre: st.negocio == null ? 'Total' : M.NEG[st.negocio], a}];
+  const vt = (k) => <span className="tit-v">{M.fmt(k, M.IND[k].calc(a))}</span>;
   const x0 = cifra(M, pm, ms, F.kpis[0]), dol = useMemo(() => M.calcDolores(M.filasDolor(st, v), v), [st, v]);
   const top = dol.dol.filter((d) => d.n && d.rieles[0].pts != null).sort((p, q) => q.rieles[0].pts - p.rieles[0].pts)[0];
   const etA = x0.ant ? etqCorta(per, x0.ant) : null, u = M.unidad(F.kpis[0]);
-  const fin = (k, aa) => <><b>{M.fmt(k, M.IND[k].calc(aa))}</b><small>{M.IND[k].corto}</small></>;
-  const g5 = (k) => gr.map((g) => ({nombre: g.nombre, cuentas: [1, 2, 3, 4, 5].map((i) => g.a[k + '_' + i]), fin: fin(k, g.a)}));
-  const g3 = (k) => gr.map((g) => ({nombre: g.nombre, cuentas: [1, 2, 3].map((i) => g.a[k + '_' + i]), fin: fin(k, g.a)}));
+  const g5 = (k) => gr.map((g) => ({nombre: g.nombre, cuentas: [1, 2, 3, 4, 5].map((i) => g.a[k + '_' + i])}));
+  const g3 = (k) => gr.map((g) => ({nombre: g.nombre, cuentas: [1, 2, 3].map((i) => g.a[k + '_' + i])}));
   useEffect(() => {
     if (c.ancla) { const el = document.getElementById(c.ancla); if (el) setTimeout(() => el.scrollIntoView({block: 'start', behavior: 'smooth'}), 250); }
   }, [c.ancla]);
@@ -234,28 +231,32 @@ export function VistaEstudio({c, v}) {
       {v === 'factura' && (
         <>
           <div className="g g-2">
-            <Panel titulo="¿Recomendarían a Claro?" sub="Cada cuadrito es 1 % de quienes respondieron la recomendación (0 a 10)">
-              <Waffle grupos={gr.map((g) => ({nombre: g.nombre, cuentas: [g.a.det, g.a.nps_val - g.a.det - g.a.prom, g.a.prom], fin: fin('nps', g.a)}))} etiquetas={['Detractores 0–6', 'Neutros 7–8', 'Promotores 9–10']} tonos={[0.05, 0.5, 0.95]} />
+            <Panel titulo={<>¿Recomendarían a Claro?{vt('nps')}</>} sub="Cada cuadrito es 1 % de quienes respondieron la recomendación (0 a 10)">
+              <Waffle grupos={gr.map((g) => ({nombre: g.nombre, cuentas: [g.a.det, g.a.nps_val - g.a.det - g.a.prom, g.a.prom]}))} etiquetas={['Detractores 0–6', 'Neutros 7–8', 'Promotores 9–10']} tonos={[0.05, 0.5, 0.95]} />
             </Panel>
-            <Panel titulo="¿Los valores cuadran con el plan?" sub="% que dice que los valores de la factura van de acuerdo con su plan">
-              <Waffle grupos={gr.map((g) => ({nombre: g.nombre, cuentas: [g.a.va_no, g.a.va_si], fin: fin('va', g.a)}))} etiquetas={['No cuadran', 'Sí cuadran']} tonos={[0.05, 0.95]} />
+            <Panel titulo={<>¿Los valores cuadran con el plan?{vt('va')}</>} sub="% que dice que los valores de la factura van de acuerdo con su plan">
+              <Waffle grupos={gr.map((g) => ({nombre: g.nombre, cuentas: [g.a.va_no, g.a.va_si]}))} etiquetas={['No cuadran', 'Sí cuadran']} tonos={[0.05, 0.95]} />
             </Panel>
           </div>
           <Panel titulo="¿Qué tan fácil es entender la factura?" sub="De 1 a 5, centrado en el 3: a la izquierda lo difícil, a la derecha lo fácil · abajo, la satisfacción con el valor facturado">
-            <div className="g g-2 sin-g"><div><h4 className="sub-t">Facilidad para entender</h4><Divergente grupos={g5('ces1')} /></div><div><h4 className="sub-t">Satisfacción con el valor facturado</h4><Divergente grupos={g5('fsat')} /></div></div>
+            <div className="g g-2 sin-g"><div><h4 className="sub-t">Facilidad para entender{vt('ces1')}</h4><Divergente grupos={g5('ces1')} /></div><div><h4 className="sub-t">Satisfacción con el valor facturado{vt('fsat')}</h4><Divergente grupos={g5('fsat')} /></div></div>
           </Panel>
+          <div className="g g-2">
+            <Motivos c={c} k="va" idx={idx} titulo="Por qué no cuadran los valores" sub="Motivos de quienes dicen que no" />
+            <Motivos c={c} k="ces1" idx={idx} titulo="Qué cuesta entender de la factura" sub="Motivos de quienes califican 1 a 3" />
+          </div>
         </>
       )}
       {v === 'pago' && (
         <>
           <div className="g g-2">
             <Panel titulo="¿Qué tan fácil es pagar?" sub="De 1 a 5, centrado en el 3 · abajo, la satisfacción con el pago">
-              <h4 className="sub-t">Facilidad para pagar</h4><Divergente grupos={g5('ces2')} />
-              <h4 className="sub-t">Satisfacción con el pago</h4><Divergente grupos={g5('psat')} />
+              <h4 className="sub-t">Facilidad para pagar{vt('ces2')}</h4><Divergente grupos={g5('ces2')} />
+              <h4 className="sub-t">Satisfacción con el pago{vt('psat')}</h4><Divergente grupos={g5('psat')} />
             </Panel>
             <Panel titulo="Rapidez y seguridad al pagar" sub="Escala de 1 a 3: el 1 es la respuesta mala; el indicador es el % que da 2 o 3">
-              <h4 className="sub-t">Rapidez</h4><Apiladas grupos={g3('rap')} etiquetas={['1 · la peor', '2', '3 · la mejor']} tonos={[0.05, 0.75, 0.95]} />
-              <h4 className="sub-t">Seguridad</h4><Apiladas grupos={g3('seg')} etiquetas={['1 · la peor', '2', '3 · la mejor']} tonos={[0.05, 0.75, 0.95]} />
+              <h4 className="sub-t">Rapidez{vt('rap')}</h4><Apiladas grupos={g3('rap')} etiquetas={['1 · la peor', '2', '3 · la mejor']} tonos={[0.05, 0.75, 0.95]} />
+              <h4 className="sub-t">Seguridad{vt('seg')}</h4><Apiladas grupos={g3('seg')} etiquetas={['1 · la peor', '2', '3 · la mejor']} tonos={[0.05, 0.75, 0.95]} />
             </Panel>
           </div>
           <div className="g g-3">
@@ -268,11 +269,11 @@ export function VistaEstudio({c, v}) {
       {v === 'cobranza' && (
         <div className="g g-2">
           <Panel titulo="Información y trato en la gestión de cobro" sub="De 1 a 5, centrado en el 3">
-            <h4 className="sub-t">Satisfacción con la información</h4><Divergente grupos={g5('cinf')} />
-            <h4 className="sub-t">Satisfacción con el trato</h4><Divergente grupos={g5('ctra')} />
+            <h4 className="sub-t">Satisfacción con la información{vt('cinf')}</h4><Divergente grupos={g5('cinf')} />
+            <h4 className="sub-t">Satisfacción con el trato{vt('ctra')}</h4><Divergente grupos={g5('ctra')} />
           </Panel>
           <Panel titulo="¿Fue clara la información? ¿Por dónde llegó?" sub={'Claridad de 1 a 5 · canal por el que se enteró del cobro, % de ' + f0(a.n) + ' encuestas'}>
-            <Divergente grupos={g5('clar')} />
+            <h4 className="sub-t">Claridad{vt('clar')}</h4><Divergente grupos={g5('clar')} />
             <Radial items={M.porDim(idx, 'canal').filter((x) => x.nombre !== 'No aplica').map((x) => ({nombre: x.nombre, c: x.a.n})).sort((p, q) => q.c - p.c)} base={a.n} />
           </Panel>
         </div>

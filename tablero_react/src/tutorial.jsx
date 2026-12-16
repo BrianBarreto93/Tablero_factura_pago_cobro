@@ -13,7 +13,7 @@ export function mostrarAlEntrar() {
 
 const pasos = () => [
   {k: 'vistas', t: 'Una vista por estudio',
-    x: <>Resumen, Factura, Pago, Cobranza, Voces y Guía. Pasa el cursor por el menú para ver los nombres; las teclas <kbd>1</kbd> a <kbd>6</kbd> también cambian de vista.</>},
+    x: <>Resumen, Factura, Pago, Cobranza y Voz del cliente. Pasa el cursor por el menú para ver los nombres; las teclas <kbd>1</kbd> a <kbd>5</kbd> también cambian de vista.</>},
   {k: 'mes', t: 'Elige los meses',
     x: <>Clic en un mes para verlo solo. <b>Ctrl + clic</b> suma meses y <b>Mayús + clic</b> elige un rango. Con varios meses se suman las encuestas y la variación compara contra el periodo anterior del mismo largo.</>},
   {k: 'negocio', t: 'Hogar, Móvil o los dos',
