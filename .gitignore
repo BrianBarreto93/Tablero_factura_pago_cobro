@@ -7,3 +7,5 @@ data/respaldo_publicado/
 graphify-out/
 data/cargas/
 logs/
+tablero_react/node_modules/
+data/salida/

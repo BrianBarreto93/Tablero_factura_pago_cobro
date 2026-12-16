@@ -1,9 +1,10 @@
 """Sube el tablero al host estático por SFTP LAN (mismo mecanismo que claro_tablero_sop_fm/etl/publicar.py).
 
 Reemplaza al tablero viejo de NPS Factura (encuestas 419/508) en la misma carpeta; la página es tablero_Factura.html. Antes de subir:
-  1. no publica si el último datos.js trae algún chequeo de calidad en «error»;
+  1. no publica si data/salida/datos.js trae algún chequeo de calidad en «error»;
   2. la primera vez respalda lo que haya en la carpeta remota en data/respaldo_publicado/AAAAMMDD_HHMMSS/;
-  3. sube todo tablero/ y borra del remoto los archivos que ya no existen en el tablero nuevo;
+  3. sube solo tablero/tablero_Factura.html (autocontenido: datos, comentarios, base, JS, CSS, fuente y banner adentro)
+     y borra del remoto lo demás (datos.js, base/, vendor/… del front anterior a v6.0);
   4. verifica HTTP 200.
 
 Uso: .venv/bin/python -m etl.publicar     (después de etl.construir y pytest)
@@ -18,9 +19,8 @@ from datetime import datetime
 import paramiko
 from dotenv import dotenv_values
 
-from etl.config import RAIZ
+from etl.config import RAIZ, SALIDA_HTML, SALIDA_JS
 
-ORIGEN = RAIZ / "tablero"
 BASE = "/incoming/compartido/proyectos_HTML/estaticos/UMM/FACTURACION-PAGOS-COBROS"
 URL = "https://servidor.lan.qwertylab.dev/umm/FACTURACION-PAGOS-COBROS/tablero_Factura.html"
 RESPALDO = RAIZ / "data" / "respaldo_publicado"
@@ -29,7 +29,7 @@ ENV = {**dotenv_values("/opt/apps/claro_vista_360/.env"), **{k: v for k, v in do
 
 
 def _sin_errores():
-    js = (ORIGEN / "datos.js").read_text(encoding="utf-8")
+    js = SALIDA_JS.read_text(encoding="utf-8")
     datos = json.loads(js[len("window.DATOS="):].rstrip().rstrip(";"))
     malos = [c["titulo"] for p in datos["periodos"].values() for c in p["calidad"] if c["nivel"] == "error"]
     if malos:
@@ -56,7 +56,7 @@ def main():
     faltan = [k for k in ("SFTP_HOST_LAN", "SFTP_PORT_LAN", "SFTP_USER_LAN", "SFTP_PASS_LAN") if not ENV.get(k)]
     if faltan:
         raise SystemExit(f"Faltan {faltan} en .env (ver .env.example)")
-    archivos = {p.relative_to(ORIGEN).as_posix(): p for p in ORIGEN.rglob("*") if p.is_file()}
+    archivos = {SALIDA_HTML.name: SALIDA_HTML}
     t = paramiko.Transport((ENV["SFTP_HOST_LAN"], int(ENV["SFTP_PORT_LAN"])))
     t.connect(username=ENV["SFTP_USER_LAN"], password=ENV["SFTP_PASS_LAN"])
     s = paramiko.SFTPClient.from_transport(t)

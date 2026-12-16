@@ -6,20 +6,27 @@ tabla desde las dos tablas que el proveedor alimenta cada mes (fuente BRM, ver a
 2026-12-02 (antes solo tenía la carga inicial de Excel de sep–oct).
 
 - Publicado: https://servidor.lan.qwertylab.dev/umm/FACTURACION-PAGOS-COBROS/tablero_Factura.html (reemplazó al tablero de NPS Factura de las encuestas 419/508).
-- Para abrirlo en el equipo basta con doble clic en `tablero/tablero_Factura.html`. Funciona sin servidor y sin internet; la descarga de la base sí necesita servidor.
+- Para abrirlo en el equipo basta con doble clic en `tablero/tablero_Factura.html`. Es un solo HTML autocontenido (datos, comentarios, base descargable, JS, CSS, fuente y banner adentro): funciona sin servidor y sin internet, también la descarga de la base.
 
 ## Corrida mensual
 
 ```bash
 cd /opt/apps/claro_tablero_focos/claro_tablero_facturacion
-.venv/bin/python -m etl.construir          # BRM → tabla del tablero → data/periodos/AAAAMM.json → tablero/datos.js
+.venv/bin/python -m etl.construir          # BRM → tabla del tablero → data/periodos → tablero/tablero_Factura.html
 .venv/bin/python -m pytest -q              # limpieza, contrato de calidad, datos personales, cifras contra Oracle
 .venv/bin/python -m etl.publicar           # SFTP LAN + verificación HTTP
 ```
 
-`--periodo 202611` procesa un solo mes, `--solo-ensamblar` rehace `datos.js` con lo que ya está guardado, sin ir a Oracle,
+`--periodo 202611` procesa un solo mes, `--solo-ensamblar` rehace `data/salida/*.js` y el HTML con lo que ya está guardado, sin ir a Oracle,
 y `--sin-brm` lee la tabla sin sincronizar antes la fuente BRM. `.venv/bin/python -m etl.cargar_brm` muestra qué cargaría
 la sincronización sin escribir nada (`--escribir` la aplica sola).
+
+La corrida no necesita Node: el front compilado (`tablero_react/compilado/tablero.html`, en git) es una plantilla y
+`etl.construir` le mete los datos. Solo cuando cambia el front:
+
+```bash
+cd tablero_react && npm ci && npm run check && npm run build   # build = vite + embeber en tablero/tablero_Factura.html
+```
 
 ## Fuente BRM (desde 2026-11-13)
 
@@ -68,23 +75,31 @@ todos los estudios). Una copia idéntica se toma una vez y queda como aviso; si 
 | Fuente BRM | `etl/cargar_brm.py` | Pivotea `TBL_ENCUESTAS_BRM`, cruza con `TBL_CLIENTES_BRM` y deja factura y pago en la tabla del tablero (arriba). |
 | Extraer | `etl/extraer.py` | `SELECT` con lista blanca de columnas (`etl/config.py`), nunca `SELECT *`. Los clientes repetidos se cuentan en SQL y la cédula no sale de Oracle. |
 | Limpiar | `etl/limpiar.py` | Periodo = mes de `FECHA_GESTION`. Separa proceso (Factura y pago / Cobranza) y negocio (Fijo = Hogar). Arregla mojibake y `_x000D_`, quita «REGION», limpia `<` `>` del canal y parte los motivos de opción múltiple. |
-| Calidad | `etl/calidad.py` | Contrato de datos. Bloquean: ID repetido, estudio desconocido, notas fuera de escala, grupo de la fuente distinto a la nota y datos personales en la salida. El resto son avisos que se ven en la pestaña Calidad. |
+| Calidad | `etl/calidad.py` | Contrato de datos. Bloquean: ID repetido, estudio desconocido, notas fuera de escala, grupo de la fuente distinto a la nota y datos personales en la salida. El resto son avisos (quedan en `datos.js`; el tablero ya no tiene vista Calidad). |
 | Comentarios | `etl/verbatims.py` | Tapa correos, cifras de 5 o más dígitos y el nombre del cliente y del analista (se leen solo para eso), además de nombres de cualquier encuesta del corte en mayúsculas o en pares tipo «Nombre Apellido». Quita las plantillas de los analistas («Nos comunicamos con…», «No se dejan notas en RR») y los comentarios vacíos («ninguna», «no tiene sugerencias»). |
-| Dolores | `etl/dolores.py` | Ocho dolores de factura y pago y cinco de cobranza. Unos salen de la respuesta a la encuesta y otros de reglas de texto sobre los comentarios. |
+| Dolores | `etl/dolores.py` | Catálogo de dolores: cada uno dice su estudio (`proceso`), su vista (Factura · Pago · Cobranza), momento, título, ejemplo y regla. Unos salen de la respuesta a la encuesta y otros de reglas de texto sobre los comentarios. El front no tiene lista fija: un dolor nuevo aparece solo en su vista y uno que se quita desaparece; pytest detiene la corrida si un dolor no tiene vista válida. |
 | Agregar | `etl/agregar.py` | Cubo de conteos sumables por periodo × semana × proceso × negocio × segmento × región × casa de cobro × canal, con motivos y dolores en tablas dispersas. |
-| Tablero | `tablero/app.js` | Suma las filas que pasan los filtros y calcula ahí cada indicador, así cualquier combinación da el valor ponderado correcto. |
-| Base | `etl/base.py` → `tablero/base/AAAAMM.js` | Una fila por encuesta, sin nombre, cédula, teléfono ni analista. El botón «Descargar base» la filtra y la baja en Excel, CSV o Parquet (`tablero/exportar.js`, el mismo de los tableros CR y Soporte). |
+| Salida | `etl/construir.py` | Escribe `data/salida/datos.js`, `comentarios.js` y `base.js` (fuera de git) y `embeber_react()` los mete en la plantilla → `tablero/tablero_Factura.html`. |
+| Tablero | `tablero_react/src/logica.js` | Suma las filas que pasan los filtros y calcula ahí cada indicador, así cualquier combinación da el valor ponderado correcto. `npm run check` compara 1.314 cifras contra el tablero v5.2. |
+| Base | `etl/base.py` → `data/salida/base.js` | Una fila por encuesta, sin nombre, cédula, teléfono ni analista. El botón «Descargar» la filtra y la baja en Excel, CSV o Parquet (`tablero_react/src/exportar.js`). |
 
-### Diseño
+### Diseño (v6.0, 2026-12-16)
 
-Usa el mismo sistema visual que el tablero de Soporte y Fallas masivas: banner de Claro fijo arriba, riel lateral, barra de filtros fija,
-tema claro por defecto con botón para el oscuro, 13 px de base y cifras que escalan con el ancho. Los cortes están en 1300 px
-(barra compacta), 1100 px (Tableau 1250 × 750: KPI de a dos y paneles en una columna), 900 px (el recorrido se apila) y 760 px
-(celular, menú abajo). No usa `.at()`, `||=` ni `replaceAll` porque Tableau incrusta un Chromium viejo.
+React 18 + Vite 5 + motion 11, compilado a un solo HTML (`vite-plugin-singlefile`, `target: 'es2017'` por el Chromium viejo
+de Tableau). Sigue el estilo del tablero de Facilidad y Satisfacción (Tablero_Indicadores_CX): banner de Claro con
+«Dirección de experiencia a clientes», dock de vistas flotante a la izquierda (barra abajo en el celular), barra de filtros
+de vidrio con el mes en calendario de un año (Ctrl suma un mes, Mayús elige un rango; Último · Últimos 3 · año · Todo),
+negocio en segmento y cápsulas con el nombre sobre el borde. Pensado para Tableau a **1350 × 750**: la barra va en una fila
+y los KPI caben enteros en la primera pantalla. También se revisa a 1100 (Avanza), 1000 × 800 y celular.
 
-El Resumen abre con el recorrido del cliente: factura, luego pago y, si no paga a tiempo, cobranza. Cada indicador aparece con su
-valor, Hogar y Móvil en un mismo riel y el cambio contra el mes anterior, y una raya roja marca el más bajo de cada etapa.
-Hogar va en azul y Móvil en naranja; la paleta pasó el validador de color (separación para daltonismo y contraste) en los dos temas.
+- **Resumen**: KPI por estudio (Factura y pago: NPS, CSAT y CES de factura, CSAT y CES de pago · Cobranza: CSAT
+  información y trato) que llevan a su vista, tarjeta de **Alertas** (late con críticas y abre el cajón con Filtrar),
+  tendencia de NPS, CES y CSAT, y tabla de indicadores mes a mes (bandas por estudio, +/−, dos meses anteriores,
+  variación en píldora, orden por columna, resumen al pasar el cursor; clic en una fila lleva a su vista).
+- **Factura · Pago · Cobranza**: encabezado con la cifra clave, KPI con anillo, gráficos de cada estudio y **Dolores del
+  cliente de esa vista** (sale del catálogo del ETL), con resaltado «X sin este dolor» y «Lo que más repiten».
+- **Voces**: nube de palabras y comentarios. **Guía**: recorrido guiado (tecla ?), definiciones y supuestos.
+- Teclas 1–6, `#vista` en la URL, tema claro/oscuro guardado, `prefers-reduced-motion`. Hogar en azul, Móvil en naranja.
 
 ### Definiciones
 

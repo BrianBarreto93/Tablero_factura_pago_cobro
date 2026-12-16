@@ -1,7 +1,7 @@
 @echo off
 rem ============================================================
 rem  Actualiza y publica el tablero Factura, pago y cobro
-rem   1. Fuente BRM -> tabla del tablero -> data\periodos -> tablero\datos.js   (etl.construir)
+rem   1. Fuente BRM -> tabla del tablero -> data\periodos -> tablero\tablero_Factura.html (etl.construir)
 rem   2. Pruebas (limpieza, contrato de calidad, datos personales, cifras contra Oracle)
 rem   3. Publicacion por SFTP LAN + verificacion HTTP                         (etl.publicar)
 rem  Lo corre la tarea programada "Act_tab_Fact_pag_cobro" (lun, mie, vie 10:00). Tambien sirve doble clic.

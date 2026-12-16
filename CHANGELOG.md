@@ -1,5 +1,18 @@
 # Cambios
 
+## 2026-12-16 · v6.0
+
+- Front nuevo en React (`tablero_react/`) con el estilo de Facilidad y Satisfacción, pensado para Tableau a 1350 × 750.
+  Un solo HTML autocontenido: datos, comentarios y base descargable van adentro; `etl.publicar` sube solo
+  `tablero_Factura.html` y borra del remoto los archivos del front anterior (app.js, datos.js, base/, vendor/…).
+- Mes en calendario de un año (Ctrl suma, Mayús rango). Subtítulo «Dirección de experiencia a clientes».
+- Resumen: KPI por estudio que llevan a su vista, tarjeta de Alertas, tendencia NPS · CES · CSAT y tabla mes a mes.
+- Vistas Resumen, Factura, Pago, Cobranza, Voces y Guía. Se quita la vista Calidad (el contrato sigue en el ETL y pytest).
+- Dolores definidos en el ETL con su estudio y su vista (`etl/dolores.py`): cada vista muestra solo los suyos y un dolor
+  nuevo aparece sin tocar el front. «Pago por un servicio que falla» pasa a Pago. En factura y pago el segundo riel de
+  los dolores es CSAT pago (antes CSAT trato de cobranza, vacío en ese estudio); sep–dic reprocesados con autorización.
+- `npm run check`: 1.314 cifras de `logica.js` cuadran con el tablero v5.2. Prueba nueva: el HTML no pide archivos externos.
+
 ## 2026-12-02 · v5.2
 
 - Cobranza llega desde BRM (`TBL_ENCUESTAS_BRM`), como factura y pago: aparece noviembre (Fijo 353, Móvil 353) y entran
