@@ -212,7 +212,8 @@ export function motor(D) {
     if (Math.abs(rel) < 0.25) return null;
     const proyectado = st.meses.indexOf(ult) >= 0 && par, mas = rel > 0;
     return {nivel: !mas && rel <= -0.5 ? 'critica' : 'seguimiento', e, peso: Math.min(Math.abs(rel), 1) / 2, tipo: 'Encuestas',
-      tit: 'Encuestas: ' + f0(act) + (st.meses.length > 1 ? ' al mes' : '') + ', ' + f0(Math.abs(rel) * 100) + ' % ' + (mas ? 'más' : 'menos') + ' que el promedio histórico',
+      tit: act === 0 ? PROC[e] + ': sin encuestas en ' + etqCorta(PER, st.meses) + ' (promedio ' + f0(prom) + ' al mes)'
+        : 'Encuestas de ' + PROC[e] + ': ' + f0(act) + (st.meses.length > 1 ? ' al mes' : '') + ', ' + f0(Math.abs(rel) * 100) + ' % ' + (mas ? 'más' : 'menos') + ' que el promedio histórico',
       det: 'Promedio de ' + hist.length + ' meses: ' + f0(prom) + ' al mes · ' + etqCorta(PER, st.meses) + ': ' + f0(real) + (proyectado ? ' hasta el ' + par.dia + ', proyectado al mes completo ' + f0(act) : '') +
         (mas ? ' · más encuestas de lo normal: revisa si cambió la muestra' : ' · con menos encuestas las cifras tienen más margen de error')};
   }
