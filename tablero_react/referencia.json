@@ -1,0 +1,2363 @@
+{
+"fuente": "tablero v5.2 (app.js) sobre datos.js del 2026-12-14 10:02",
+"casos": [
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 1806,
+"nps": 26.2456,
+"fsat": 67.3488,
+"psat": 82.9181,
+"ces1": 81.4947,
+"ces2": 90.0356,
+"cinf": 73.4604,
+"ctra": 85.7771,
+"clar": 80.2053,
+"va": 71.6192,
+"seg": 94.2171,
+"rap": 93.8612
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 1339,
+"nps": 22.8113,
+"fsat": 65.2281,
+"psat": 82.8607,
+"ces1": 79.9014,
+"ces2": 89.889,
+"cinf": 72.5379,
+"ctra": 85.7955,
+"clar": 79.9242,
+"va": 69.2972,
+"seg": 94.328,
+"rap": 94.0814
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 467,
+"nps": 35.1438,
+"fsat": 72.8435,
+"psat": 83.0671,
+"ces1": 85.623,
+"ces2": 90.4153,
+"cinf": 76.6234,
+"ctra": 85.7143,
+"clar": 81.1688,
+"va": 77.6358,
+"seg": 93.9297,
+"rap": 93.2907
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 814,
+"nps": 21.9858,
+"fsat": 65.2482,
+"psat": 81.0284,
+"ces1": 77.4823,
+"ces2": 87.5887,
+"cinf": 68.8,
+"ctra": 80.0,
+"clar": 75.6,
+"va": 71.6312,
+"seg": 92.0213,
+"rap": 91.844
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 575,
+"nps": 21.2346,
+"fsat": 63.4568,
+"psat": 81.9753,
+"ces1": 75.8025,
+"ces2": 87.4074,
+"cinf": 65.2941,
+"ctra": 80.5882,
+"clar": 75.8824,
+"va": 69.3827,
+"seg": 92.3457,
+"rap": 91.6049
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 239,
+"nps": 23.8994,
+"fsat": 69.8113,
+"psat": 78.6164,
+"ces1": 81.761,
+"ces2": 88.0503,
+"cinf": 76.25,
+"ctra": 78.75,
+"clar": 75.0,
+"va": 77.3585,
+"seg": 91.195,
+"rap": 92.4528
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 992,
+"nps": 30.5357,
+"fsat": 69.4643,
+"psat": 84.8214,
+"ces1": 85.5357,
+"ces2": 92.5,
+"cinf": 76.1574,
+"ctra": 89.1204,
+"clar": 82.8704,
+"va": 71.6071,
+"seg": 96.4286,
+"rap": 95.8929
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 764,
+"nps": 24.3842,
+"fsat": 66.9951,
+"psat": 83.7438,
+"ces1": 83.9901,
+"ces2": 92.3645,
+"cinf": 75.9777,
+"ctra": 88.2682,
+"clar": 81.8436,
+"va": 69.2118,
+"seg": 96.3054,
+"rap": 96.5517
+}
+},
+{
+"periodo": "202609",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 228,
+"nps": 46.7532,
+"fsat": 75.974,
+"psat": 87.6623,
+"ces1": 89.6104,
+"ces2": 92.8571,
+"cinf": 77.027,
+"ctra": 93.2432,
+"clar": 87.8378,
+"va": 77.9221,
+"seg": 96.7532,
+"rap": 94.1558
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 1124,
+"nps": 26.2456,
+"fsat": 67.3488,
+"psat": 82.9181,
+"ces1": 81.4947,
+"ces2": 90.0356,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 71.6192,
+"seg": 94.2171,
+"rap": 93.8612
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 811,
+"nps": 22.8113,
+"fsat": 65.2281,
+"psat": 82.8607,
+"ces1": 79.9014,
+"ces2": 89.889,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 69.2972,
+"seg": 94.328,
+"rap": 94.0814
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 313,
+"nps": 35.1438,
+"fsat": 72.8435,
+"psat": 83.0671,
+"ces1": 85.623,
+"ces2": 90.4153,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.6358,
+"seg": 93.9297,
+"rap": 93.2907
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 564,
+"nps": 21.9858,
+"fsat": 65.2482,
+"psat": 81.0284,
+"ces1": 77.4823,
+"ces2": 87.5887,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 71.6312,
+"seg": 92.0213,
+"rap": 91.844
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 405,
+"nps": 21.2346,
+"fsat": 63.4568,
+"psat": 81.9753,
+"ces1": 75.8025,
+"ces2": 87.4074,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 69.3827,
+"seg": 92.3457,
+"rap": 91.6049
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 159,
+"nps": 23.8994,
+"fsat": 69.8113,
+"psat": 78.6164,
+"ces1": 81.761,
+"ces2": 88.0503,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.3585,
+"seg": 91.195,
+"rap": 92.4528
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 560,
+"nps": 30.5357,
+"fsat": 69.4643,
+"psat": 84.8214,
+"ces1": 85.5357,
+"ces2": 92.5,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 71.6071,
+"seg": 96.4286,
+"rap": 95.8929
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 406,
+"nps": 24.3842,
+"fsat": 66.9951,
+"psat": 83.7438,
+"ces1": 83.9901,
+"ces2": 92.3645,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 69.2118,
+"seg": 96.3054,
+"rap": 96.5517
+}
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 154,
+"nps": 46.7532,
+"fsat": 75.974,
+"psat": 87.6623,
+"ces1": 89.6104,
+"ces2": 92.8571,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.9221,
+"seg": 96.7532,
+"rap": 94.1558
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 682,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 73.4604,
+"ctra": 85.7771,
+"clar": 80.2053,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 528,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 72.5379,
+"ctra": 85.7955,
+"clar": 79.9242,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 154,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 76.6234,
+"ctra": 85.7143,
+"clar": 81.1688,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 250,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.8,
+"ctra": 80.0,
+"clar": 75.6,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 170,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 65.2941,
+"ctra": 80.5882,
+"clar": 75.8824,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 80,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 76.25,
+"ctra": 78.75,
+"clar": 75.0,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 432,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 76.1574,
+"ctra": 89.1204,
+"clar": 82.8704,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 358,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 75.9777,
+"ctra": 88.2682,
+"clar": 81.8436,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 74,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 77.027,
+"ctra": 93.2432,
+"clar": 87.8378,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 1992,
+"nps": 36.194,
+"fsat": 71.2687,
+"psat": 86.2873,
+"ces1": 85.2612,
+"ces2": 92.1642,
+"cinf": 72.9053,
+"ctra": 83.4603,
+"clar": 84.3308,
+"va": 75.9328,
+"seg": 96.7351,
+"rap": 95.8955
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 1515,
+"nps": 35.1051,
+"fsat": 70.0865,
+"psat": 86.5266,
+"ces1": 85.1669,
+"ces2": 92.8307,
+"cinf": 73.3711,
+"ctra": 83.9943,
+"clar": 84.4193,
+"va": 74.4129,
+"seg": 96.7862,
+"rap": 96.4153
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 477,
+"nps": 39.5437,
+"fsat": 74.9049,
+"psat": 85.5513,
+"ces1": 85.5513,
+"ces2": 90.1141,
+"cinf": 71.3615,
+"ctra": 81.6901,
+"clar": 84.0376,
+"va": 80.6084,
+"seg": 96.5779,
+"rap": 94.2966
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 1008,
+"nps": 31.8584,
+"fsat": 70.7965,
+"psat": 85.3097,
+"ces1": 83.0088,
+"ces2": 91.5044,
+"cinf": 70.8804,
+"ctra": 79.684,
+"clar": 83.7472,
+"va": 76.6372,
+"seg": 95.9292,
+"rap": 95.3982
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 761,
+"nps": 29.7297,
+"fsat": 70.0246,
+"psat": 84.7666,
+"ces1": 83.2924,
+"ces2": 91.6462,
+"cinf": 71.4689,
+"ctra": 80.5085,
+"clar": 84.1808,
+"va": 75.6757,
+"seg": 95.8231,
+"rap": 95.8231
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 247,
+"nps": 37.3418,
+"fsat": 72.7848,
+"psat": 86.7089,
+"ces1": 82.2785,
+"ces2": 91.1392,
+"cinf": 68.5393,
+"ctra": 76.4045,
+"clar": 82.0225,
+"va": 79.1139,
+"seg": 96.2025,
+"rap": 94.3038
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 984,
+"nps": 41.0256,
+"fsat": 71.7949,
+"psat": 87.3767,
+"ces1": 87.7712,
+"ces2": 92.8994,
+"cinf": 74.7899,
+"ctra": 86.9748,
+"clar": 84.8739,
+"va": 75.1479,
+"seg": 97.6331,
+"rap": 96.4497
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 754,
+"nps": 40.5473,
+"fsat": 70.1493,
+"psat": 88.3085,
+"ces1": 87.0647,
+"ces2": 94.0299,
+"cinf": 75.2841,
+"ctra": 87.5,
+"clar": 84.6591,
+"va": 73.1343,
+"seg": 97.7612,
+"rap": 97.0149
+}
+},
+{
+"periodo": "202610",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 230,
+"nps": 42.8571,
+"fsat": 78.0952,
+"psat": 83.8095,
+"ces1": 90.4762,
+"ces2": 88.5714,
+"cinf": 73.3871,
+"ctra": 85.4839,
+"clar": 85.4839,
+"va": 82.8571,
+"seg": 97.1429,
+"rap": 94.2857
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 1072,
+"nps": 36.194,
+"fsat": 71.2687,
+"psat": 86.2873,
+"ces1": 85.2612,
+"ces2": 92.1642,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.9328,
+"seg": 96.7351,
+"rap": 95.8955
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 809,
+"nps": 35.1051,
+"fsat": 70.0865,
+"psat": 86.5266,
+"ces1": 85.1669,
+"ces2": 92.8307,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 74.4129,
+"seg": 96.7862,
+"rap": 96.4153
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 263,
+"nps": 39.5437,
+"fsat": 74.9049,
+"psat": 85.5513,
+"ces1": 85.5513,
+"ces2": 90.1141,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 80.6084,
+"seg": 96.5779,
+"rap": 94.2966
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 565,
+"nps": 31.8584,
+"fsat": 70.7965,
+"psat": 85.3097,
+"ces1": 83.0088,
+"ces2": 91.5044,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 76.6372,
+"seg": 95.9292,
+"rap": 95.3982
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 407,
+"nps": 29.7297,
+"fsat": 70.0246,
+"psat": 84.7666,
+"ces1": 83.2924,
+"ces2": 91.6462,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6757,
+"seg": 95.8231,
+"rap": 95.8231
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 158,
+"nps": 37.3418,
+"fsat": 72.7848,
+"psat": 86.7089,
+"ces1": 82.2785,
+"ces2": 91.1392,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 79.1139,
+"seg": 96.2025,
+"rap": 94.3038
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 507,
+"nps": 41.0256,
+"fsat": 71.7949,
+"psat": 87.3767,
+"ces1": 87.7712,
+"ces2": 92.8994,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.1479,
+"seg": 97.6331,
+"rap": 96.4497
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 402,
+"nps": 40.5473,
+"fsat": 70.1493,
+"psat": 88.3085,
+"ces1": 87.0647,
+"ces2": 94.0299,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.1343,
+"seg": 97.7612,
+"rap": 97.0149
+}
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 105,
+"nps": 42.8571,
+"fsat": 78.0952,
+"psat": 83.8095,
+"ces1": 90.4762,
+"ces2": 88.5714,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 82.8571,
+"seg": 97.1429,
+"rap": 94.2857
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 920,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 72.9053,
+"ctra": 83.4603,
+"clar": 84.3308,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 706,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 73.3711,
+"ctra": 83.9943,
+"clar": 84.4193,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 214,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 71.3615,
+"ctra": 81.6901,
+"clar": 84.0376,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 443,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 70.8804,
+"ctra": 79.684,
+"clar": 83.7472,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 354,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 71.4689,
+"ctra": 80.5085,
+"clar": 84.1808,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 89,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.5393,
+"ctra": 76.4045,
+"clar": 82.0225,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 477,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 74.7899,
+"ctra": 86.9748,
+"clar": 84.8739,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 352,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 75.2841,
+"ctra": 87.5,
+"clar": 84.6591,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 125,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 73.3871,
+"ctra": 85.4839,
+"clar": 85.4839,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 2003,
+"nps": 36.9815,
+"fsat": 71.0503,
+"psat": 85.0838,
+"ces1": 84.9956,
+"ces2": 92.1447,
+"cinf": 68.3908,
+"ctra": 84.2529,
+"clar": 79.4253,
+"va": 75.2868,
+"seg": 96.293,
+"rap": 96.3813
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 1520,
+"nps": 37.8378,
+"fsat": 71.8673,
+"psat": 86.855,
+"ces1": 85.8722,
+"ces2": 93.4889,
+"cinf": 68.8385,
+"ctra": 85.5524,
+"clar": 79.745,
+"va": 76.0442,
+"seg": 96.5602,
+"rap": 96.3145
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 483,
+"nps": 34.7962,
+"fsat": 68.9655,
+"psat": 80.5643,
+"ces1": 82.7586,
+"ces2": 88.7147,
+"cinf": 66.4634,
+"ctra": 78.6585,
+"clar": 78.0488,
+"va": 73.3542,
+"seg": 95.6113,
+"rap": 96.5517
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 1012,
+"nps": 31.5425,
+"fsat": 69.1508,
+"psat": 82.149,
+"ces1": 82.4957,
+"ces2": 89.4281,
+"cinf": 68.5057,
+"ctra": 85.2874,
+"clar": 76.3218,
+"va": 74.87,
+"seg": 96.0139,
+"rap": 95.4939
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 765,
+"nps": 31.7961,
+"fsat": 70.6311,
+"psat": 84.466,
+"ces1": 83.7379,
+"ces2": 91.0194,
+"cinf": 68.272,
+"ctra": 85.8357,
+"clar": 76.204,
+"va": 75.4854,
+"seg": 95.8738,
+"rap": 95.1456
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 247,
+"nps": 30.9091,
+"fsat": 65.4545,
+"psat": 76.3636,
+"ces1": 79.3939,
+"ces2": 85.4545,
+"cinf": 69.5122,
+"ctra": 82.9268,
+"clar": 76.8293,
+"va": 73.3333,
+"seg": 96.3636,
+"rap": 96.3636
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 991,
+"nps": 42.6259,
+"fsat": 73.0216,
+"psat": 88.1295,
+"ces1": 87.5899,
+"ces2": 94.964,
+"cinf": 68.2759,
+"ctra": 83.2184,
+"clar": 82.5287,
+"va": 75.7194,
+"seg": 96.5827,
+"rap": 97.3022
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 755,
+"nps": 44.0299,
+"fsat": 73.1343,
+"psat": 89.3035,
+"ces1": 88.0597,
+"ces2": 96.0199,
+"cinf": 69.4051,
+"ctra": 85.2691,
+"clar": 83.2861,
+"va": 76.6169,
+"seg": 97.2637,
+"rap": 97.5124
+}
+},
+{
+"periodo": "202611",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 236,
+"nps": 38.961,
+"fsat": 72.7273,
+"psat": 85.0649,
+"ces1": 86.3636,
+"ces2": 92.2078,
+"cinf": 63.4146,
+"ctra": 74.3902,
+"clar": 79.2683,
+"va": 73.3766,
+"seg": 94.8052,
+"rap": 96.7532
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 1133,
+"nps": 36.9815,
+"fsat": 71.0503,
+"psat": 85.0838,
+"ces1": 84.9956,
+"ces2": 92.1447,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.2868,
+"seg": 96.293,
+"rap": 96.3813
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 814,
+"nps": 37.8378,
+"fsat": 71.8673,
+"psat": 86.855,
+"ces1": 85.8722,
+"ces2": 93.4889,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 76.0442,
+"seg": 96.5602,
+"rap": 96.3145
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 319,
+"nps": 34.7962,
+"fsat": 68.9655,
+"psat": 80.5643,
+"ces1": 82.7586,
+"ces2": 88.7147,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.3542,
+"seg": 95.6113,
+"rap": 96.5517
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 577,
+"nps": 31.5425,
+"fsat": 69.1508,
+"psat": 82.149,
+"ces1": 82.4957,
+"ces2": 89.4281,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 74.87,
+"seg": 96.0139,
+"rap": 95.4939
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 412,
+"nps": 31.7961,
+"fsat": 70.6311,
+"psat": 84.466,
+"ces1": 83.7379,
+"ces2": 91.0194,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.4854,
+"seg": 95.8738,
+"rap": 95.1456
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 165,
+"nps": 30.9091,
+"fsat": 65.4545,
+"psat": 76.3636,
+"ces1": 79.3939,
+"ces2": 85.4545,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.3333,
+"seg": 96.3636,
+"rap": 96.3636
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 556,
+"nps": 42.6259,
+"fsat": 73.0216,
+"psat": 88.1295,
+"ces1": 87.5899,
+"ces2": 94.964,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.7194,
+"seg": 96.5827,
+"rap": 97.3022
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 402,
+"nps": 44.0299,
+"fsat": 73.1343,
+"psat": 89.3035,
+"ces1": 88.0597,
+"ces2": 96.0199,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 76.6169,
+"seg": 97.2637,
+"rap": 97.5124
+}
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 154,
+"nps": 38.961,
+"fsat": 72.7273,
+"psat": 85.0649,
+"ces1": 86.3636,
+"ces2": 92.2078,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.3766,
+"seg": 94.8052,
+"rap": 96.7532
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 870,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.3908,
+"ctra": 84.2529,
+"clar": 79.4253,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 706,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.8385,
+"ctra": 85.5524,
+"clar": 79.745,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 164,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 66.4634,
+"ctra": 78.6585,
+"clar": 78.0488,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 435,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.5057,
+"ctra": 85.2874,
+"clar": 76.3218,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 353,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.272,
+"ctra": 85.8357,
+"clar": 76.204,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 82,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 69.5122,
+"ctra": 82.9268,
+"clar": 76.8293,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 435,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 68.2759,
+"ctra": 83.2184,
+"clar": 82.5287,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 353,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 69.4051,
+"ctra": 85.2691,
+"clar": 83.2861,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 82,
+"nps": null,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": 63.4146,
+"ctra": 74.3902,
+"clar": 79.2683,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 749,
+"nps": 31.5087,
+"fsat": 69.0438,
+"psat": 80.5511,
+"ces1": 80.5511,
+"ces2": 90.2755,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6888,
+"seg": 95.7861,
+"rap": 95.4619
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 494,
+"nps": 27.3279,
+"fsat": 69.4332,
+"psat": 80.7692,
+"ces1": 80.9717,
+"ces2": 91.2955,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.7085,
+"seg": 96.3563,
+"rap": 95.749
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 255,
+"nps": 39.6078,
+"fsat": 67.4797,
+"psat": 79.6748,
+"ces1": 78.8618,
+"ces2": 86.1789,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6098,
+"seg": 93.4959,
+"rap": 94.3089
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 383,
+"nps": 26.3708,
+"fsat": 68.6684,
+"psat": 79.3734,
+"ces1": 77.5457,
+"ces2": 89.295,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.0235,
+"seg": 95.0392,
+"rap": 94.2559
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 260,
+"nps": 23.8462,
+"fsat": 69.2308,
+"psat": 79.2308,
+"ces1": 76.9231,
+"ces2": 90.7692,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.6923,
+"seg": 95.7692,
+"rap": 94.2308
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 123,
+"nps": 31.7073,
+"fsat": 67.4797,
+"psat": 79.6748,
+"ces1": 78.8618,
+"ces2": 86.1789,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6098,
+"seg": 93.4959,
+"rap": 94.3089
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 366,
+"nps": 36.8852,
+"fsat": 69.6581,
+"psat": 82.4786,
+"ces1": 85.4701,
+"ces2": 91.8803,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.5043,
+"seg": 97.0085,
+"rap": 97.4359
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 234,
+"nps": 31.1966,
+"fsat": 69.6581,
+"psat": 82.4786,
+"ces1": 85.4701,
+"ces2": 91.8803,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.5043,
+"seg": 97.0085,
+"rap": 97.4359
+}
+},
+{
+"periodo": "202612",
+"proceso": null,
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 132,
+"nps": 46.9697,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": null,
+"seg": null,
+"rap": null
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": null,
+"v": {
+"n": 749,
+"nps": 31.5087,
+"fsat": 69.0438,
+"psat": 80.5511,
+"ces1": 80.5511,
+"ces2": 90.2755,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6888,
+"seg": 95.7861,
+"rap": 95.4619
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Masivo",
+"v": {
+"n": 494,
+"nps": 27.3279,
+"fsat": 69.4332,
+"psat": 80.7692,
+"ces1": 80.9717,
+"ces2": 91.2955,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.7085,
+"seg": 96.3563,
+"rap": 95.749
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": null,
+"segmento": "Corporativo",
+"v": {
+"n": 255,
+"nps": 39.6078,
+"fsat": 67.4797,
+"psat": 79.6748,
+"ces1": 78.8618,
+"ces2": 86.1789,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6098,
+"seg": 93.4959,
+"rap": 94.3089
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": null,
+"v": {
+"n": 383,
+"nps": 26.3708,
+"fsat": 68.6684,
+"psat": 79.3734,
+"ces1": 77.5457,
+"ces2": 89.295,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.0235,
+"seg": 95.0392,
+"rap": 94.2559
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Masivo",
+"v": {
+"n": 260,
+"nps": 23.8462,
+"fsat": 69.2308,
+"psat": 79.2308,
+"ces1": 76.9231,
+"ces2": 90.7692,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 77.6923,
+"seg": 95.7692,
+"rap": 94.2308
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Hogar",
+"segmento": "Corporativo",
+"v": {
+"n": 123,
+"nps": 31.7073,
+"fsat": 67.4797,
+"psat": 79.6748,
+"ces1": 78.8618,
+"ces2": 86.1789,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 75.6098,
+"seg": 93.4959,
+"rap": 94.3089
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": null,
+"v": {
+"n": 366,
+"nps": 36.8852,
+"fsat": 69.6581,
+"psat": 82.4786,
+"ces1": 85.4701,
+"ces2": 91.8803,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.5043,
+"seg": 97.0085,
+"rap": 97.4359
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Masivo",
+"v": {
+"n": 234,
+"nps": 31.1966,
+"fsat": 69.6581,
+"psat": 82.4786,
+"ces1": 85.4701,
+"ces2": 91.8803,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": 73.5043,
+"seg": 97.0085,
+"rap": 97.4359
+}
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"negocio": "Móvil",
+"segmento": "Corporativo",
+"v": {
+"n": 132,
+"nps": 46.9697,
+"fsat": null,
+"psat": null,
+"ces1": null,
+"ces2": null,
+"cinf": null,
+"ctra": null,
+"clar": null,
+"va": null,
+"seg": null,
+"rap": null
+}
+}
+],
+"dolores": [
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "va_no",
+"n": 319,
+"nps_con": -27.2727,
+"a_con": 26.0188
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "entender",
+"n": 208,
+"nps_con": -38.4615,
+"a_con": 30.2885
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "no_llega",
+"n": 58,
+"nps_con": -44.8276,
+"a_con": 37.931
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "sube",
+"n": 126,
+"nps_con": -28.5714,
+"a_con": 40.4762
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "pagar",
+"n": 112,
+"nps_con": -41.9643,
+"a_con": 37.5
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "lento",
+"n": 69,
+"nps_con": -43.4783,
+"a_con": 30.4348
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "confianza",
+"n": 65,
+"nps_con": -47.6923,
+"a_con": 20.0
+},
+{
+"periodo": "202609",
+"proceso": "Factura y pago",
+"dolor": "servicio",
+"n": 128,
+"nps_con": -17.9688,
+"a_con": 59.375
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"dolor": "insisten",
+"n": 155,
+"nps_con": null,
+"a_con": 45.8065
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"dolor": "claridad",
+"n": 135,
+"nps_con": null,
+"a_con": 31.8519
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"dolor": "ya_pague",
+"n": 34,
+"nps_con": null,
+"a_con": 44.1176
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"dolor": "maquina",
+"n": 30,
+"nps_con": null,
+"a_con": 26.6667
+},
+{
+"periodo": "202609",
+"proceso": "Cobranza",
+"dolor": "valor",
+"n": 47,
+"nps_con": null,
+"a_con": 31.9149
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "va_no",
+"n": 258,
+"nps_con": -12.4031,
+"a_con": 32.5581
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "entender",
+"n": 158,
+"nps_con": -33.5443,
+"a_con": 34.8101
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "no_llega",
+"n": 35,
+"nps_con": -11.4286,
+"a_con": 51.4286
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "sube",
+"n": 96,
+"nps_con": 8.3333,
+"a_con": 48.9583
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "pagar",
+"n": 84,
+"nps_con": -32.1429,
+"a_con": 42.8571
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "lento",
+"n": 44,
+"nps_con": -38.6364,
+"a_con": 31.8182
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "confianza",
+"n": 35,
+"nps_con": -42.8571,
+"a_con": 20.0
+},
+{
+"periodo": "202610",
+"proceso": "Factura y pago",
+"dolor": "servicio",
+"n": 109,
+"nps_con": -13.7615,
+"a_con": 58.7156
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"dolor": "insisten",
+"n": 199,
+"nps_con": null,
+"a_con": 47.7387
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"dolor": "claridad",
+"n": 144,
+"nps_con": null,
+"a_con": 25.0
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"dolor": "maquina",
+"n": 29,
+"nps_con": null,
+"a_con": 24.1379
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"dolor": "valor",
+"n": 62,
+"nps_con": null,
+"a_con": 32.2581
+},
+{
+"periodo": "202610",
+"proceso": "Cobranza",
+"dolor": "ya_pague",
+"n": 44,
+"nps_con": null,
+"a_con": 31.8182
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "va_no",
+"n": 280,
+"nps_con": -11.0714,
+"a_con": 27.8571
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "entender",
+"n": 170,
+"nps_con": -24.7059,
+"a_con": 30.5882
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "sube",
+"n": 124,
+"nps_con": -15.3226,
+"a_con": 37.0968
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "pagar",
+"n": 89,
+"nps_con": -26.9663,
+"a_con": 39.3258
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "no_llega",
+"n": 29,
+"nps_con": -17.2414,
+"a_con": 65.5172
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "lento",
+"n": 41,
+"nps_con": -29.2683,
+"a_con": 36.5854
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "confianza",
+"n": 42,
+"nps_con": -40.4762,
+"a_con": 35.7143
+},
+{
+"periodo": "202611",
+"proceso": "Factura y pago",
+"dolor": "servicio",
+"n": 123,
+"nps_con": 4.065,
+"a_con": 63.4146
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"dolor": "claridad",
+"n": 179,
+"nps_con": null,
+"a_con": 26.257
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"dolor": "valor",
+"n": 67,
+"nps_con": null,
+"a_con": 26.8657
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"dolor": "insisten",
+"n": 195,
+"nps_con": null,
+"a_con": 41.5385
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"dolor": "ya_pague",
+"n": 58,
+"nps_con": null,
+"a_con": 36.2069
+},
+{
+"periodo": "202611",
+"proceso": "Cobranza",
+"dolor": "maquina",
+"n": 26,
+"nps_con": null,
+"a_con": 23.0769
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "va_no",
+"n": 150,
+"nps_con": -15.3333,
+"a_con": 32.6667
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "entender",
+"n": 120,
+"nps_con": -36.6667,
+"a_con": 28.3333
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "no_llega",
+"n": 28,
+"nps_con": -21.4286,
+"a_con": 57.6923
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "sube",
+"n": 85,
+"nps_con": -24.7059,
+"a_con": 23.8806
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "pagar",
+"n": 60,
+"nps_con": -28.3333,
+"a_con": 35.0
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "lento",
+"n": 28,
+"nps_con": -60.7143,
+"a_con": 28.5714
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "confianza",
+"n": 26,
+"nps_con": -61.5385,
+"a_con": 26.9231
+},
+{
+"periodo": "202612",
+"proceso": "Factura y pago",
+"dolor": "servicio",
+"n": 59,
+"nps_con": -5.0847,
+"a_con": 53.3333
+}
+]
+}

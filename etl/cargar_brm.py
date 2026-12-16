@@ -3,7 +3,9 @@
 El proveedor alimenta cada mes dos tablas de Oracle:
 - TBL_ENCUESTAS_BRM: una fila por encuesta (UNIQUEID) y pregunta (AGRUPACION), con la nota en RESPUESTAS y el
   motivo o el comentario en PROFUNDIZACION. Se filtra por ESTUDIO_ESCRITO = los cuatro estudios de factura y pago
-  (Fijo, Móvil, Fijo PYME y Móvil PYME).
+  (Fijo, Móvil, Fijo PYME y Móvil PYME) y, desde 2026-12-02, los cuatro de cobranza (Fijo, Móvil, Fijo Pyme y
+  Móvil Pyme). Si el proveedor carga dos veces la misma respuesta (pasó con noviembre), se toma una vez; si las dos
+  copias difieren, la corrida se detiene.
 - TBL_CLIENTES_BRM: una fila por encuesta con los datos del cliente. De aquí sale FECHA_REGISTRADA, que define el
   mes del tablero, además de región, ciudad, documento del cliente (REGISTROID = el ID_CLIENTE que ya traía la
   tabla; CUENTA viene vacía), teléfono, nombre, base y analista. El nombre y el analista solo sirven para taparlos
@@ -15,8 +17,8 @@ INVITADO_15.TBL_ENC_FACTURA_PAGO_COBRO (la tabla que lee el tablero) y la sincro
   ARCHIVO_ORIGEN = 'TBL_ENCUESTAS_BRM', así se identifican y se pueden revertir.
 - Encuesta que ya está → se compara lo que trae BRM (notas, motivos, comentarios, fecha, región, ciudad, estudio).
   Si algo cambió, BRM manda: UPDATE de esas columnas, guardando antes el valor viejo en data/cargas/.
-  Las columnas que BRM no trae (cédula, cierre de ciclo, el texto de «otro motivo») se conservan.
-- Cobranza no se toca: no viene en el filtro de estudios.
+  Solo se comparan las columnas del proceso de la encuesta (las de factura en factura, las de cobranza en cobranza).
+  Las columnas que BRM no trae (cierre de ciclo, el texto de «otro motivo», la casa de cobro) se conservan.
 Todo va en una transacción; si los conteos no cuadran, ROLLBACK.
 
 Uso:
@@ -32,17 +34,22 @@ import oracledb
 import pandas as pd
 
 from etl import extraer
-from etl.config import (BRM_CLIENTES, BRM_ENCUESTAS, BRM_ESTUDIOS, BRM_ORIGEN, BRM_PREGUNTAS, BRM_VALORES_ACORDES,
-                        GRUPOS_FUENTE, RAIZ, TABLA)
+from etl.config import (BRM_CLIENTES, BRM_ENCUESTAS, BRM_ESTUDIOS, BRM_ORIGEN, BRM_PREGUNTAS, BRM_PREGUNTAS_PROCESO,
+                        BRM_VALORES_ACORDES, ESTUDIOS, GRUPOS_FUENTE, RAIZ, TABLA)
 
 MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
 DIR_CARGAS = RAIZ / "data" / "cargas"   # fuera de git: los valores viejos pueden traer comentarios con nombres
 
-NOTAS = [v[0] for v in BRM_PREGUNTAS.values() if v[0]]
-PROFUNDIZACIONES = [v[1] for v in BRM_PREGUNTAS.values() if v[1]]
+# CSAT_NUM y CSAT1_NUM las usan factura y cobranza (cada una con su pregunta): una vez cada columna
+NOTAS = list(dict.fromkeys(v[0] for v in BRM_PREGUNTAS.values() if v[0]))
+PROFUNDIZACIONES = list(dict.fromkeys(v[1] for v in BRM_PREGUNTAS.values() if v[1]))
 GRUPOS = list(GRUPOS_FUENTE)   # NPS_GRUPO, CSAT_GRUPO… se derivan de la nota
-# Lo que BRM trae y se compara contra la tabla (lo demás de la fila nueva solo se usa al insertar)
-COMPARAR = ["ESTUDIO", "FECHA_GESTION", "REGION", "CIUDAD", "ID_CLIENTE"] + NOTAS + PROFUNDIZACIONES
+# Lo que BRM trae y se compara contra la tabla (lo demás de la fila nueva solo se usa al insertar). Cada encuesta se
+# compara solo en las columnas de su proceso: una de cobranza no trae NPS y no debe vaciar el de nadie.
+_COMUNES = ["ESTUDIO", "FECHA_GESTION", "REGION", "CIUDAD", "ID_CLIENTE"]
+COMPARAR = _COMUNES + NOTAS + PROFUNDIZACIONES
+COMPARAR_PROCESO = {proc: _COMUNES + [c for c in NOTAS + PROFUNDIZACIONES if c in {x for v in pregs.values() for x in v}]
+                    for proc, pregs in BRM_PREGUNTAS_PROCESO.items()}
 # Columnas que escribe una fila nueva (FECHA_CARGA se agrega aparte)
 INSERTAR = (["ID_GESTION", "ESTUDIO", "TIPO_ENCUESTA", "NOMBRE_ESTUDIO", "MES", "FECHA_GESTION", "HORA_GESTION",
              "NOMBRE_ANALISTA", "NOMBRE_CLIENTE", "TIPO_ID", "ID_CLIENTE", "NUMERO_CONTACTO", "REGION", "CIUDAD",
@@ -99,7 +106,7 @@ def _binds():
 
 
 def leer(conn):
-    """(encuestas en formato largo, clientes) de los cuatro estudios de factura y pago."""
+    """(encuestas en formato largo, clientes) de los estudios de BRM_ESTUDIOS (factura y pago, cobranza)."""
     ph, b = _binds()
     enc = extraer._df(conn, f"""
         SELECT UNIQUEID, ESTUDIO_ESCRITO, AGRUPACION, RESPUESTAS, PROFUNDIZACION
@@ -116,12 +123,21 @@ def armar(enc, cli):
     """Una fila por encuesta con el formato de TABLA. Devuelve (filas, avisos)."""
     avisos = []
     enc = enc.assign(PREG=enc.AGRUPACION.map(llave_pregunta))
-    raras = sorted(set(enc.PREG) - set(BRM_PREGUNTAS))
+    proc = enc.ESTUDIO_ESCRITO.map(lambda e: ESTUDIOS[e][0])
+    raras = sorted({f"{p}: {q}" for p, q in zip(proc, enc.PREG) if q not in BRM_PREGUNTAS_PROCESO[p]})
     if raras:
-        raise SystemExit(f"Preguntas de BRM sin columna en la tabla: {raras}. Agregarlas a BRM_PREGUNTAS en etl/config.py")
+        raise SystemExit(f"Preguntas de BRM sin columna en la tabla: {raras}. Agregarlas a BRM_PREGUNTAS_FACTURA o "
+                         "BRM_PREGUNTAS_COBRANZA en etl/config.py")
+    # El proveedor a veces carga el mismo lote dos veces (noviembre, visto el 2026-12-02): la copia idéntica se descarta
+    copia = enc.duplicated(["UNIQUEID", "PREG", "RESPUESTAS", "PROFUNDIZACION"])
+    if copia.any():
+        avisos.append(f"{int(copia.sum())} respuestas repetidas idénticas en {BRM_ENCUESTAS} "
+                      f"({enc[copia].UNIQUEID.nunique()} encuestas): se toman una vez")
+        enc = enc[~copia]
     dup = enc.duplicated(["UNIQUEID", "PREG"])
     if dup.any():
-        raise SystemExit(f"{int(dup.sum())} respuestas repetidas (misma encuesta y pregunta) en {BRM_ENCUESTAS}")
+        raise SystemExit(f"{int(dup.sum())} respuestas repetidas con valores distintos (misma encuesta y pregunta) "
+                         f"en {BRM_ENCUESTAS}")
     est = enc.groupby("UNIQUEID").ESTUDIO_ESCRITO.agg(lambda s: s.unique().tolist())
     if (est.map(len) > 1).any():
         raise SystemExit("Hay encuestas con más de un ESTUDIO_ESCRITO")
@@ -152,11 +168,13 @@ def armar(enc, cli):
              "HORA_GESTION": fecha.strftime("%H:%M:%S"), "NOMBRE_ANALISTA": _txt(c.USUARIO_CONSULTOR),
              "NOMBRE_CLIENTE": _txt(c.NOMBRE), "TIPO_ID": None,   # BRM no dice si es cédula o NIT
              "ID_CLIENTE": None if pd.isna(c.REGISTROID) else str(int(c.REGISTROID)), "NUMERO_CONTACTO": _txt(c.TELEFONO_1),
-             "REGION": _txt(c.REGION), "CIUDAD": _txt(c.CIUDAD), "ARCHIVO_ORIGEN": BRM_ORIGEN}
-        for preg, (ncol, pcol) in BRM_PREGUNTAS.items():
+             "REGION": _txt(c.REGION), "CIUDAD": _txt(c.CIUDAD), "ARCHIVO_ORIGEN": BRM_ORIGEN,
+             **dict.fromkeys(NOTAS + PROFUNDIZACIONES)}
+        # Solo las preguntas de su proceso: CSAT_NUM es «valor facturado» en factura e «información brindada» en cobranza
+        for preg, (ncol, pcol) in BRM_PREGUNTAS_PROCESO[ESTUDIOS[estudio][0]].items():
             if ncol:
                 v = _txt(notas.at[uid, preg]) if preg in notas.columns else None
-                if ncol == "VALORES_ACORDES" and v is not None:
+                if ncol in ("VALORES_ACORDES", "RECORDATORIO") and v is not None:   # Sí/No en código
                     v = BRM_VALORES_ACORDES.get(v.strip(), v)   # código raro → pasa tal cual y lo frena calidad.py
                 f[ncol] = v.strip() if v else None
             if pcol:
@@ -183,7 +201,7 @@ def comparar(nuevas, tabla):
     cambios = []
     for r in nuevas[nuevas.ID_GESTION.isin(t.index)].itertuples(index=False):
         viejo = t.loc[r.ID_GESTION]
-        for col in COMPARAR:
+        for col in COMPARAR_PROCESO.get(ESTUDIOS.get(r.ESTUDIO, (None,))[0], COMPARAR):
             a, b = _nulo(viejo[col]), _nulo(getattr(r, col))
             if not _igual(col, a, b):
                 cambios.append((r.ID_GESTION, col, a, b))
@@ -219,18 +237,20 @@ def sincronizar(conn=None, escribir=False):
     ph, b = _binds()
     tabla = extraer._df(conn, f"SELECT ID_GESTION, {', '.join(COMPARAR)} FROM {TABLA} WHERE ESTUDIO IN ({ph})", b)
     if tabla.ID_GESTION.duplicated().any():
-        raise SystemExit(f"{TABLA} tiene ID_GESTION repetidos en factura y pago; revisar antes de sincronizar")
+        raise SystemExit(f"{TABLA} tiene ID_GESTION repetidos en los estudios de BRM; revisar antes de sincronizar")
     ins, cambios = comparar(nuevas, tabla)
     solo_tabla = sorted(set(tabla.ID_GESTION) - set(nuevas.ID_GESTION))
     if solo_tabla:
-        avisos.append(f"{len(solo_tabla)} encuestas de factura y pago están en la tabla y no en BRM (se conservan)")
+        avisos.append(f"{len(solo_tabla)} encuestas están en la tabla y no en BRM (se conservan)")
 
     por_mes = (ins.assign(m=pd.to_datetime(ins.FECHA_GESTION).dt.strftime("%Y%m"))
                .groupby(["m", "ESTUDIO"]).size().rename("n").reset_index().values.tolist())
     res = {"brm_encuestas": int(len(nuevas)), "ya_en_tabla": int(len(nuevas) - len(ins)), "insertar": int(len(ins)),
            "insertar_por_mes": [[m, e, int(n)] for m, e, n in por_mes],
            "actualizar": len({c[0] for c in cambios}), "celdas_cambiadas": len(cambios), "avisos": avisos}
-    print(f"BRM: {res['brm_encuestas']} encuestas de factura y pago · ya en la tabla: {res['ya_en_tabla']} · "
+    por_proc = nuevas.ESTUDIO.map(lambda e: ESTUDIOS.get(e, ("?",))[0]).value_counts()
+    print(f"BRM: {res['brm_encuestas']} encuestas ({', '.join(f'{k}: {v}' for k, v in por_proc.items())}) · "
+          f"ya en la tabla: {res['ya_en_tabla']} · "
           f"por insertar: {res['insertar']} · por actualizar: {res['actualizar']} ({len(cambios)} celdas)")
     for m, e, n in res["insertar_por_mes"]:
         print(f"   + {m} {e}: {n}")

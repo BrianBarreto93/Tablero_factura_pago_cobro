@@ -1,5 +1,5 @@
 """Orquesta el ETL: fuente BRM → tabla del tablero (etl/cargar_brm.py) → Oracle → limpieza → contrato de calidad → cubo + verbatims → data/periodos/AAAAMM.json
-→ tablero/datos.js (todos los periodos guardados, codificados por diccionario).
+→ data/salida/ (datos.js, comentarios.js, base.js) → tablero/tablero_Factura.html (la plantilla React con los tres adentro).
 
 Idempotente por periodo: cada corrida reemplaza solo los meses que encuentra en Oracle y conserva los demás
 (si la tabla fuente se recarga por corte, la historia queda en data/periodos/). Si algún chequeo de nivel
@@ -9,7 +9,7 @@ Uso:
     .venv/bin/python -m etl.construir                   # BRM → tabla, y todos los periodos que haya en la tabla
     .venv/bin/python -m etl.construir --sin-brm         # sin sincronizar BRM (solo lee la tabla)
     .venv/bin/python -m etl.construir --periodo 202610  # uno solo
-    .venv/bin/python -m etl.construir --solo-ensamblar  # rehace datos.js con lo ya guardado (sin Oracle)
+    .venv/bin/python -m etl.construir --solo-ensamblar  # rehace los datos y el HTML con lo ya guardado (sin Oracle)
 """
 import argparse
 import json
@@ -19,7 +19,8 @@ from datetime import datetime
 
 from etl import agregar, base, calidad, cargar_brm, dolores, extraer, verbatims
 from etl.config import (ABIERTAS, DIR_PERIODOS, ESCALA_3, ESCALAS, MOTIVOS, N_MINIMO, NEGOCIOS, NO_APLICA, PROCESOS,
-                        REGIONES, SALIDA_JS, SEGMENTOS, SIN_DATO, TABLA)
+                        REACT_PLANTILLA, REGIONES, SALIDA_BASE, SALIDA_COMENTARIOS, SALIDA_HTML, SALIDA_JS, SEGMENTOS,
+                        SIN_DATO, TABLA)
 from etl.limpiar import limpiar
 
 # Notas que viajan con cada comentario (para elegir ejemplos por indicador)
@@ -66,13 +67,13 @@ def procesar(periodos_pedidos=None, brm=True):
         sel = d.periodo == p
         sub, crudo_p = d[sel], crudo[sel]
         prev = DIR_PERIODOS / f"{_anterior(p)}.json"
-        n_ant = json.loads(prev.read_text())["n"] if prev.exists() else None
+        n_ant = json.loads(prev.read_text(encoding="utf-8"))["n"] if prev.exists() else None
         rep = repetidas[repetidas.PERIODO == p]
         chk = calidad.evaluar(crudo_p, sub, rep, n_ant)
 
         actual = DIR_PERIODOS / f"{p}.json"
         if actual.exists():
-            n_viejo = json.loads(actual.read_text())["n"]
+            n_viejo = json.loads(actual.read_text(encoding="utf-8"))["n"]
             if n_viejo != len(sub):
                 chk.append(calidad._chk("reemplazo", "aviso", "El corte reemplaza uno ya guardado",
                                         f"Antes {calidad.num(n_viejo)} encuestas, ahora {calidad.num(len(sub))}", len(sub)))
@@ -146,7 +147,7 @@ def ensamblar():
     preguntas = list(ABIERTAS)
 
     cubo, mt, vb, dl = [], [], [], []
-    dl_idx = {k: i for i, k in enumerate(dolores.CLAVES + ["alguno_fp", "alguno_cob"])}
+    dl_idx = {k: i for i, k in enumerate(dolores.CLAVES + list(dolores.ALGUNO.values()))}
     for s in per:
         for f in s["filas"]:
             r = len(cubo)
@@ -154,7 +155,8 @@ def ensamblar():
             for t, c in f.get("mt", {}).items():
                 mt.append([r, midx[t], c])
             for k, c in f.get("dl", {}).items():
-                dl.append([r, dl_idx[k]] + c)
+                if k in dl_idx:   # un dolor que ya no existe (o un «alguno» viejo) no entra
+                    dl.append([r, dl_idx[k]] + c)
         for v in s["verbatims"]:
             vb.append([idx[k][v[k]] for k in dims] + [-1 if v[k] is None else v[k] for k in NOTAS]
                       + [preguntas.index(v["pregunta"]), v["texto"], dolores.marcar_comentario(v)])
@@ -166,32 +168,49 @@ def ensamblar():
         "motivos": {"etiquetas": mots, "filas": mt},
         "preguntas": [ABIERTAS[q] for q in preguntas], "cod_preguntas": preguntas,
         "base": {"columnas": base.COLUMNAS, "filtro": base.FILTRO, "periodos": [s["periodo"] for s in per if s.get("base")]},
-        "dolores": {"claves": list(dl_idx), "reglas": {k: list(v) for k, v in dolores.REGLAS.items()},
+        # Catálogo de dolores: cada uno dice su estudio y su vista; el tablero los ubica con esto (nada fijo en el front)
+        "dolores": {"claves": list(dl_idx), "catalogo": dolores.REGLAS, "alguno": dolores.ALGUNO,
+                    "vistas": {v: {"nombre": x["nombre"], "proceso": x["proceso"], "rieles": [list(r) for r in x["rieles"]]}
+                               for v, x in dolores.VISTAS.items()},
                     "medidas": agregar.MEDIDAS_DOLOR, "filas": dl},
         "cubo": cubo, "n_comentarios": len(vb),
         "periodos": {s["periodo"]: {"n": s["n"], "fecha_carga": s["fecha_carga"], "generado": s["generado"],
                                     "calidad": s["calidad"]} for s in per},
     }
     js = "window.DATOS=" + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    SALIDA_JS.parent.mkdir(parents=True, exist_ok=True)
     SALIDA_JS.write_text(js, encoding="utf-8")
-    # Los comentarios van aparte y el tablero los carga después de pintar
     # «dl» = máscara de dolores del comentario (bit i = dl_claves[i]); dl_propia = pregunta propia de cada dolor cerrado
     vjs = ("window.COMENTARIOS={\"campos\":" + json.dumps(dims + NOTAS + ["pregunta", "texto", "dl"])
            + ",\"dl_claves\":" + json.dumps(dolores.CLAVES) + ",\"dl_propia\":" + json.dumps(dolores.PROPIA)
            + ",\"filas\":" + json.dumps(vb, ensure_ascii=False, separators=(",", ":")) + "};\n")
-    (SALIDA_JS.parent / "comentarios.js").write_text(vjs, encoding="utf-8")
-    # Base descargable: un archivo por mes; el tablero carga solo los meses que se van a descargar
-    dir_base = SALIDA_JS.parent / "base"
-    dir_base.mkdir(exist_ok=True)
-    for f in dir_base.glob("*.js"):
-        f.unlink()
-    for s in per:
-        (dir_base / f"{s['periodo']}.js").write_text(
-            f"(window.BASE=window.BASE||{{}})[\"{s['periodo']}\"]=" + json.dumps(s.get("base", []), ensure_ascii=False, separators=(",", ":")) + ";\n",
-            encoding="utf-8")
+    SALIDA_COMENTARIOS.write_text(vjs, encoding="utf-8")
+    # Base descargable: una fila por encuesta y mes, sin datos personales
+    bjs = "window.BASE=" + json.dumps({s["periodo"]: s.get("base", []) for s in per}, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    SALIDA_BASE.write_text(bjs, encoding="utf-8")
     print(f"datos.js: {len(cubo)} filas de cubo, {len(js) / 1024:.0f} KB · comentarios.js: {len(vb)} comentarios, "
-          f"{len(vjs) / 1024:.0f} KB → {SALIDA_JS.parent}")
+          f"{len(vjs) / 1024:.0f} KB · base.js: {len(bjs) / 1024:.0f} KB → {SALIDA_JS.parent}")
+    embeber_react()
     return datos
+
+
+ETIQUETAS = {'<script src="datos.js"></script>': SALIDA_JS, '<script src="comentarios.js"></script>': SALIDA_COMENTARIOS,
+             '<script src="base.js"></script>': SALIDA_BASE}
+
+
+def embeber_react():
+    """Un solo HTML para Avanza: la plantilla compilada por Vite con datos, comentarios y base adentro."""
+    if not REACT_PLANTILLA.exists():
+        print("Falta la plantilla compilada (cd tablero_react && npm run build); no se escribe el HTML", file=sys.stderr)
+        return
+    html = REACT_PLANTILLA.read_text(encoding="utf-8")
+    for etq, ruta in ETIQUETAS.items():
+        assert html.count(etq) == 1, f"la plantilla debe traer {etq} una vez"
+        js = ruta.read_text(encoding="utf-8").replace("<", "\\u003c")   # ningún comentario puede cerrar el <script>
+        html = html.replace(etq, "<script>" + js + "</script>")
+    SALIDA_HTML.parent.mkdir(parents=True, exist_ok=True)
+    SALIDA_HTML.write_text(html, encoding="utf-8")
+    print(f"{SALIDA_HTML.name}: {SALIDA_HTML.stat().st_size / 1024 / 1024:.1f} MB")
 
 
 def resumen(datos):

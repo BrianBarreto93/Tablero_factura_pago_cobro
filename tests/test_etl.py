@@ -195,6 +195,53 @@ def test_brm_pregunta_nueva_detiene():
         cargar_brm.armar(enc, cli)
 
 
+def _brm_cobranza():
+    """Una encuesta de Cobranza Móvil Pyme (con guion largo en la pregunta, como la trae BRM) y su cliente."""
+    preg = {"CSAT – INFORMACION BRINDADA": ("2", "No me dijeron cuánto debía"), "CSAT - TRATO Y RESPETO": ("5", None),
+            "CLARIDAD": ("4", None), "CANAL DE COMUNICACIÓN": ("SMS", None), "RECORDATORIO": ("1", None),
+            "SUGERENCIA": (None, "Que llamen menos")}
+    enc = pd.DataFrame([{"UNIQUEID": 3, "ESTUDIO_ESCRITO": "Cobranza Móvil Pyme", "AGRUPACION": p, "RESPUESTAS": r,
+                         "PROFUNDIZACION": pr} for p, (r, pr) in preg.items()])
+    cli = pd.DataFrame([{"UNIQUEID": 3, "ESTUDIO": "Cobranza Móvil Pyme", "BASE": "Base_y", "FECHA_REGISTRADA": "2026-11-05 09:00:00",
+                         "REGION": "REGION ORIENTE", "CIUDAD": "BOGOTA", "USUARIO_CONSULTOR": "LUIS TORRES",
+                         "NOMBRE": "EMPRESA SAS", "REGISTROID": 900123, "TELEFONO_1": "3000000000"}])
+    return enc, cli
+
+
+def test_brm_cobranza_y_copias_identicas():
+    e1, c1 = _brm()
+    e2, c2 = _brm_cobranza()
+    enc = pd.concat([e1, e2, e2], ignore_index=True)   # el lote de cobranza llega dos veces
+    filas, avisos = cargar_brm.armar(enc, pd.concat([c1, c2, c2], ignore_index=True))
+    assert len(filas) == 3 and len(avisos) == 1 and "repetidas idénticas" in avisos[0]
+    c = filas.set_index("ID_GESTION").loc["3"]
+    assert (c.CSAT_NUM, c.CSAT_GRUPO, c.CSAT1_NUM, c.CLARIDAD_NUM, c.CLARIDAD_GRUPO, c.CANAL_COMUNICACION, c.RECORDATORIO) == (
+        "2", "Insatisfecho", "5", "4", "Muy clara", "SMS", "Si")
+    assert (c.CSAT_PROFUNDIZACION1, c.SUGERENCIA) == ("No me dijeron cuánto debía", "Que llamen menos") and pd.isna(c.NPS_NUM)
+    crudo = filas.reindex(columns=COLUMNAS + COLUMNAS_SOLO_LIMPIEZA)
+    d = limpiar(crudo)
+    assert list(d.proceso) == ["Factura y pago", "Factura y pago", "Cobranza"] and d.segmento.iloc[2] == "Corporativo"
+    assert [x["id"] for x in calidad.evaluar(crudo, d) if x["nivel"] == "error"] == []
+    # Una copia con otra nota sí detiene
+    e3 = e2.copy()
+    e3.loc[e3.AGRUPACION == "CLARIDAD", "RESPUESTAS"] = "1"
+    with pytest.raises(SystemExit, match="valores distintos"):
+        cargar_brm.armar(pd.concat([e2, e3]), c2)
+
+
+def test_brm_compara_solo_columnas_del_proceso():
+    """Cobranza no compara (ni vacía) NPS o CES; factura no compara claridad ni canal."""
+    e1, c1 = _brm()
+    e2, c2 = _brm_cobranza()
+    filas, _ = cargar_brm.armar(pd.concat([e1, e2]), pd.concat([c1, c2]))
+    tabla = filas[["ID_GESTION"] + cargar_brm.COMPARAR].copy()
+    tabla.loc[tabla.ID_GESTION == "3", "NPS_NUM"] = "9"
+    tabla.loc[tabla.ID_GESTION == "1", ["CLARIDAD_NUM", "CANAL_COMUNICACION"]] = ["5", "SMS"]
+    assert cargar_brm.comparar(filas, tabla)[1] == []
+    tabla.loc[tabla.ID_GESTION == "3", "CSAT1_PROFUNDIZACION1"] = "texto viejo"
+    assert cargar_brm.comparar(filas, tabla)[1] == [("3", "CSAT1_PROFUNDIZACION1", "texto viejo", None)]
+
+
 def test_brm_compara_sin_saltos_y_detecta_cambios():
     filas, _ = cargar_brm.armar(*_brm())
     tabla = filas[["ID_GESTION"] + cargar_brm.COMPARAR].copy()
@@ -207,25 +254,26 @@ def test_brm_compara_sin_saltos_y_detecta_cambios():
 
 
 # ---------------------------------------------------------------- salida real (después de etl.construir)
-TAB = RAIZ / "tablero"
+from etl.config import SALIDA_BASE, SALIDA_COMENTARIOS, SALIDA_HTML, SALIDA_JS  # noqa: E402
+
+
+def _js(ruta, var):
+    t = ruta.read_text(encoding="utf-8")
+    return json.loads(t[len(f"window.{var}="):].rstrip().rstrip(";"))
 
 
 def _datos():
-    js = (TAB / "datos.js").read_text(encoding="utf-8")
-    return json.loads(js[len("window.DATOS="):].rstrip().rstrip(";"))
+    return _js(SALIDA_JS, "DATOS")
 
 
 def _textos_salida():
     """Comentarios de comentarios.js y columnas de texto abierto de la base descargable."""
-    js = (TAB / "comentarios.js").read_text(encoding="utf-8")
-    com = json.loads(js[len("window.COMENTARIOS="):].rstrip().rstrip(";"))
+    com = _js(SALIDA_COMENTARIOS, "COMENTARIOS")
     it = com["campos"].index("texto")
     out = [f[it] for f in com["filas"]]
     cols = _datos()["base"]["columnas"]
     abiertas = [cols.index(c) for c in ABIERTAS.values()]
-    for p in (TAB / "base").glob("*.js"):
-        t = p.read_text(encoding="utf-8")
-        filas = json.loads(t[t.index("=", t.index("]")) + 1:].rstrip().rstrip(";"))
+    for filas in _js(SALIDA_BASE, "BASE").values():
         out += [f[i] for f in filas for i in abiertas if f[i]]
     return out
 
@@ -256,7 +304,7 @@ def oracle():
 
 
 def test_tabla_al_dia_con_brm(oracle):
-    """Después de etl.construir, toda encuesta de factura y pago de BRM está en la tabla y con los mismos valores."""
+    """Después de etl.construir, toda encuesta de factura y pago y de cobranza de BRM está en la tabla, con los mismos valores."""
     res = cargar_brm.sincronizar(oracle, escribir=False)
     assert res["brm_encuestas"] > 2000
     assert (res["insertar"], res["celdas_cambiadas"]) == (0, 0), res
@@ -303,3 +351,53 @@ def test_marcar_comentario_dolores():
     assert not dolores.marcar_comentario(dict(fp, nps=10, pregunta="NPS_PROFUNDIZACION1", texto="Todo bien")) & bit("va_no")
     # los dolores de cobranza no se marcan en factura y pago
     assert not dolores.marcar_comentario(dict(fp, va=1, pregunta="SUGERENCIA", texto="Me llaman todo el día")) & bit("insisten")
+
+
+def test_dolores_en_su_estudio_y_su_vista():
+    """Cada dolor dice su estudio y su vista; la vista existe y es del mismo estudio. Un dolor nuevo mal ubicado detiene la corrida."""
+    assert dolores.REGLAS, "sin dolores"
+    for k, r in dolores.REGLAS.items():
+        assert {"proceso", "vista", "momento", "regla", "titulo", "ejemplo"} <= set(r), k
+        assert r["vista"] in dolores.VISTAS, f"{k}: vista desconocida {r['vista']}"
+        assert dolores.VISTAS[r["vista"]]["proceso"] == r["proceso"], f"{k}: la vista {r['vista']} es de otro estudio"
+        assert k in dolores.RX or k in dolores._CERRADA, f"{k}: sin regla que lo marque"
+    assert dolores.REGLAS["servicio"]["vista"] == "pago"
+    assert set(dolores.POR_VISTA["factura"]) == {"va_no", "entender", "no_llega", "sube"}
+    assert set(dolores.POR_VISTA["cobranza"]) == set(dolores.POR_PROCESO["Cobranza"])
+    for v, x in dolores.VISTAS.items():
+        assert len(x["rieles"]) == 2 and all(m in ("nps", "a", "b") for _, m in x["rieles"]), v
+
+
+def test_dolores_marcan_alguno_por_vista():
+    cr = _crudo()
+    d = limpiar(cr)
+    m = dolores.marcar(cr, d)
+    for v, k in dolores.ALGUNO.items():
+        assert (m[k] == m[dolores.POR_VISTA[v]].any(axis=1)).all(), v
+
+
+def test_dolores_csat_pago_en_factura_y_pago():
+    """En factura y pago el segundo riel de los dolores es el CSAT pago; en cobranza, el CSAT trato."""
+    cr = _crudo()
+    d = limpiar(cr)
+    b = agregar._base_dolor(d)
+    fp = d.proceso == "Factura y pago"
+    assert (b.loc[fp, "b_val"] == d.loc[fp, "psat"].notna().astype(int)).all()
+    assert (b.loc[~fp, "b_ok"] == (d.loc[~fp, "ctra"] >= 4).astype(int)).all()
+
+
+def test_catalogo_de_dolores_en_la_salida():
+    dl = _datos()["dolores"]
+    assert set(dl["catalogo"]) == set(dolores.REGLAS) and set(dl["vistas"]) == set(dolores.VISTAS)
+    assert all(dl["catalogo"][k]["vista"] in dl["vistas"] for k in dl["catalogo"])
+
+
+def test_html_autocontenido():
+    """El tablero es un solo HTML: no pide archivos (scripts, estilos, imágenes, fuentes) ni hace fetch/import."""
+    h = SALIDA_HTML.read_text(encoding="utf-8")
+    assert not re.findall(r'<(?:script|link|img|iframe|source)\b[^>]*\b(?:src|href)\s*=\s*"(?!data:|#)[^"]+"', h)
+    assert not re.findall(r'url\(\s*["\']?(?!data:|#|["\']?\))[^)"\']+', h)
+    assert not re.search(r"\bfetch\(|\bimport\(|XMLHttpRequest|new Worker", h)
+    for var in ("DATOS", "COMENTARIOS", "BASE"):
+        assert f"window.{var}=" in h, var
+    assert "</script" not in h.split("window.DATOS=", 1)[1].split("</script>", 1)[0]

@@ -48,17 +48,18 @@ def _indicadoras(d):
     return m[MEDIDAS].astype(int)
 
 
-# Por dolor: encuestas, promotores, detractores, NPS válidas, satisfacción principal (fsat o cinf) top-2 y válidas,
-# satisfacción secundaria (ctra en cobranza) top-2 y válidas. Las de «sin dolor» salen por resta en el tablero.
+# Por dolor: encuestas, promotores, detractores, NPS válidas y dos satisfacciones top-2 y válidas: «a» = CSAT factura
+# (factura y pago) o CSAT información (cobranza); «b» = CSAT pago (factura y pago, desde v6.0) o CSAT trato (cobranza).
+# Cada vista elige sus rieles en etl/dolores.py (VISTAS). Las de «sin dolor» salen por resta en el tablero.
 MEDIDAS_DOLOR = ["n", "prom", "det", "npsv", "a_ok", "a_val", "b_ok", "b_val"]
 
 
 def _base_dolor(d):
     fp = d.proceso == "Factura y pago"
-    a = d.fsat.where(fp, d.cinf)
+    a, b = d.fsat.where(fp, d.cinf), d.psat.where(fp, d.ctra)
     return pd.DataFrame({"n": 1, "prom": (d.nps >= 9).astype(int), "det": (d.nps <= 6).astype(int),
                          "npsv": d.nps.notna().astype(int), "a_ok": (a >= 4).astype(int), "a_val": a.notna().astype(int),
-                         "b_ok": (d.ctra >= 4).astype(int), "b_val": d.ctra.notna().astype(int)}, index=d.index)
+                         "b_ok": (b >= 4).astype(int), "b_val": b.notna().astype(int)}, index=d.index)
 
 
 def _dolores(d, dl):

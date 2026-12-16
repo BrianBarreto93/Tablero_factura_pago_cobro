@@ -1,12 +1,6 @@
-/* Copia de claro_CR_Recurrencia/tablero/Tablero de CR/exportar.js (mismo escritor de CSV, Excel y Parquet);
-   aquí solo cambian los nombres de las columnas numéricas y de fecha (base de encuestas de Soporte y Fallas masivas).
-   Formatos de la descarga: CSV, Excel (.xlsx) y Parquet.
-   Cada escritor recibe por tandas las líneas del CSV del detalle (';', sin cabecera) y guarda solo lo ya
-   comprimido, para que un mes completo (~1,8 millones de filas) quepa en el navegador. Sin librerías:
-   el .xlsx es un zip de XML (deflate del navegador) y el Parquet guarda columnas PLAIN comprimidas con
-   gzip y sus metadatos en Thrift compacto. Prueba: node pruebas/prueba_exportar.mjs */
-(function (g) {
-"use strict";
+// exportar.js · escritor de la descarga (CSV, Excel .xlsx y Parquet) sin librerías, como módulo. Viene de
+// claro_CR_Recurrencia (exportar.js): recibe por tandas las líneas del CSV (';', sin cabecera) y guarda solo lo ya comprimido.
+// El .xlsx es un zip de XML (deflate del navegador) y el Parquet guarda columnas PLAIN con gzip y metadatos en Thrift compacto.
 const enc = new TextEncoder();
 const FILAS_EXCEL = 1048575;                 // filas de datos por hoja (más la cabecera)
 const FILAS_GRUPO = 100000;                  // filas por grupo de Parquet
@@ -24,9 +18,8 @@ function campos(l) {
   return r;
 }
 /* Tipo de cada columna: n entero, t fecha y hora ("AAAA-MM-DD HH:MM:SS"), s texto (cuentas y líneas siempre texto) */
-const NUMERICAS = new Set(["Recomendación (0-10)", "Facilidad (1-5)", "Profesionalismo (1-5)", "Amabilidad (1-5)", "Claridad (1-5)", "Tiempo de atención (1-5)"]),
-      FECHAS = new Set(["Fecha respuesta", "Fecha contacto"]);
-const tipoCol = c => NUMERICAS.has(c) ? "n" : FECHAS.has(c) ? "t" : "s";
+// base de encuestas de factura, pago y cobro: las notas llevan su escala en el nombre; la fecha es la de la gestión
+const tipoCol = c => /\((0-10|1-5|1-3)\)$/.test(c) ? "n" : c === "Fecha gestión" ? "t" : "s";
 const entero = s => /^-?\d{1,9}$/.test(s) ? Number(s) : null;
 const fechaMs = s => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?$/.exec(s); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : null; };
 const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
@@ -240,12 +233,13 @@ function parquet(cols) {
         if (tipos[j] === "t") e.push([10, "struct", [[8, "struct", [[1, "bool", false], [2, "struct", [[1, "struct", []]]]]]]]);   // TIMESTAMP(ms, hora local)
         return e;
       })];
-      const meta = thrift([[1, "i32", 1], [2, "list", ["struct", esquema]], [3, "i64", total], [4, "list", ["struct", grupos]], [6, "str", "Tablero Soporte y Fallas masivas"]]);
+      const meta = thrift([[1, "i32", 1], [2, "list", ["struct", esquema]], [3, "i64", total], [4, "list", ["struct", grupos]], [6, "str", "Tablero Factura, pago y cobro"]]);
       partes.push(meta, u32(meta.length), enc.encode("PAR1"));
       return new Blob(partes, {type: "application/vnd.apache.parquet"});
     },
   };
 }
 
-g.EXPORTAR = {FILAS_EXCEL, campos, crear: (formato, cols) => ({csv, xlsx, parquet})[formato](cols)};
-})(typeof window !== "undefined" ? window : globalThis);
+export const FILAS_EXCEL_MAX = FILAS_EXCEL;
+export {campos};
+export const crear = (formato, cols) => ({csv, xlsx, parquet})[formato](cols);
