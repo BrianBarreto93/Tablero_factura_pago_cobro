@@ -570,9 +570,9 @@ code{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:
 .pal-f.cod .pal-b i,.pal-f.cod .pal-b b{background:var(--ink-3)}
 .pal-v{text-align:right;font:800 12px var(--f)}
 .mas{justify-self:start;margin-top:4px}
-.cods{margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
-.cods summary{cursor:pointer;font:700 12px var(--f);color:var(--ink-2)}
-.cods .pal{margin-top:8px}
+.hallazgo{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.hallazgo .lede-s{margin:2px 0 10px;font:400 13.5px/1.45 var(--f);color:var(--ink-2)}
+.hallazgo .lede-s b{color:var(--ink)}
 
 /* ===== Canales y ranking ===== */
 .rad{display:grid;justify-items:center;gap:6px}

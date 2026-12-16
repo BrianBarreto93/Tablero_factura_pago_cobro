@@ -138,8 +138,10 @@ y los KPI caben enteros en la primera pantalla. También se revisa a 1100 (Avanz
   los filtros, la cifra de su indicador al lado del título) y **Dolores del
   cliente de esa vista** (sale del catálogo del ETL), con resaltado «X sin este dolor» y «Lo que más repiten».
 - Los dolores muestran a la derecha el cambio del % que los vive frente al periodo anterior (▲ rojo = sube fuera del margen).
-- **Voz del cliente**: nube de palabras y comentarios, con filtros de estudio, grupo de NPS (promotor · neutro · detractor)
-  y de CSAT (satisfecho · insatisfecho). El recorrido guiado se abre con el botón ? o la tecla ?.
+- Cobranza lleva el hallazgo «la claridad decide la satisfacción»: satisfacción con la información según la claridad,
+  cruzada encuesta por encuesta desde la base embebida (`porClaridad` en `logica.js`; el cubo no cruza escalas).
+- **Voz del cliente**: nube de palabras y comentarios, con filtros de estudio y tipo de comentario. El recorrido guiado se
+  abre con el botón ? o la tecla ?.
 - Teclas 1–5, `#vista` en la URL, tema claro/oscuro guardado, `prefers-reduced-motion`. Hogar en azul, Móvil en naranja.
 
 ### Definiciones
@@ -171,8 +173,8 @@ etiquetas de factura y pago. Las de cobranza siguen deducidas de los motivos (ac
 
 ### Trampas conocidas de la fuente (sep–oct 2026)
 
-1. Hogar entrega los motivos cerrados en código (1 a 7 y 94) y Móvil en texto. Sin el catálogo, el tablero muestra los de Hogar
-   aparte, plegados y en gris como «Código n».
+1. Hogar entrega los motivos cerrados en código (1 a 7 y 94) y Móvil en texto. Sin el catálogo, el tablero no muestra los de Hogar
+   (en revisión); solo los de Móvil.
 2. Factura y pago Móvil usa cuatro regiones: Bogotá y Cundinamarca vienen en Oriente y no hay Centro.
 3. `ENCUESTA` (casa de cobro) solo viene llena en las bases de cobranza de septiembre.
 4. `MES` trae solo el mes (SEP, OCT), sin año. El tablero usa `FECHA_GESTION`.

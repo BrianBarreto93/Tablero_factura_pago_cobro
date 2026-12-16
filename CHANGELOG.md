@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-16 · v6.3
+
+- Voz del cliente: se quitan los filtros de grupo de NPS y de CSAT (los comentarios ya se eligen por tipo).
+- Cobranza: hallazgo «la claridad decide la satisfacción» bajo información y trato (satisfacción con la información de
+  quienes la vieron clara, neutra o no clara, encuesta por encuesta).
+- Motivos: no se muestran los de Hogar en código hasta revisar su catálogo.
+
 ## 2026-12-16 · v6.2
 
 - Menú de vistas sin números; «Voces» pasa a «Voz del cliente» y se quita la vista Guía (queda el recorrido guiado con ?).

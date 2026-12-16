@@ -123,6 +123,21 @@ export function motor(D) {
     return vx > 0 && vy > 0 ? {r: cv / Math.sqrt(vx * vy), n} : null;
   }
 
+  // ---------------------------------------------------------- cobranza: notas 1–5 de k según la claridad, encuesta por encuesta
+  // (el cubo no cruza escalas: sale de la base embebida) → [no clara 1–2, neutra 3, clara 4–5] con conteos de 1 a 5
+  const COLB = {clar: 'Claridad de la información (1-5)', cinf: 'Satisfacción con la información del cobro (1-5)', ctra: 'Satisfacción con el trato en la gestión (1-5)'};
+  function porClaridad(st, base, k) {
+    const B = D.base, j = (c) => B.columnas.indexOf(c), F = B.filtro, jc = j(COLB.clar), jk = j(COLB[k]);
+    const g = [0, 1, 2].map(() => [0, 0, 0, 0, 0]);
+    st.meses.forEach((i) => (base[PER[i]] || []).forEach((r) => {
+      if (r[j(F.proceso)] !== 'Cobranza' || (st.negocio != null && r[j(F.negocio)] !== NEG[st.negocio]) || (st.segmento != null && r[j(F.segmento)] !== V.segmento[st.segmento])) return;
+      if (MULTI.some((x) => st[x[0]].length && st[x[0]].map((y) => V[x[0]][y]).indexOf(r[j(F[x[0]])]) < 0)) return;
+      const c = +r[jc], x = +r[jk];
+      if (c >= 1 && c <= 5 && x >= 1 && x <= 5) g[c <= 2 ? 0 : c === 3 ? 1 : 2][x - 1]++;
+    }));
+    return g;
+  }
+
   // ---------------------------------------------------------- motivos cerrados de una pregunta
   function motivos(k, idx) {
     const c = new Map();
@@ -293,7 +308,7 @@ export function motor(D) {
     return out.sort((p, q) => NIVEL[p.nivel] - NIVEL[q.nivel] || q.peso - p.peso);
   }
 
-  return {D, DIMS, DI, MI, V, PER, PROC, NEG, NMIN, FP, COB, IND, KS, FAM, unidad, fmt, combinar, calcFam, pasa, filas, sumar, porDim,
+  return {D, DIMS, DI, MI, V, PER, PROC, NEG, NMIN, FP, COB, IND, KS, FAM, unidad, fmt, combinar, calcFam, pasa, filas, sumar, porDim, porClaridad,
     porMes, enMeses, corr, motivos, mesParcial, calcDolores, filasDolor, vistas: VISTAS_DOL, vistaDol, catalogo: DL.catalogo, alarmas, DIM_AL};
 }
 

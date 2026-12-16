@@ -271,6 +271,7 @@ export function VistaEstudio({c, v}) {
           <Panel titulo="Información y trato en la gestión de cobro" sub="De 1 a 5, centrado en el 3">
             <h4 className="sub-t">Satisfacción con la información{vt('cinf')}</h4><Divergente grupos={g5('cinf')} />
             <h4 className="sub-t">Satisfacción con el trato{vt('ctra')}</h4><Divergente grupos={g5('ctra')} />
+            <Claridad c={c} />
           </Panel>
           <Panel titulo="¿Fue clara la información? ¿Por dónde llegó?" sub={'Claridad de 1 a 5 · canal por el que se enteró del cobro, % de ' + f0(a.n) + ' encuestas'}>
             <h4 className="sub-t">Claridad{vt('clar')}</h4><Divergente grupos={g5('clar')} />
@@ -312,21 +313,31 @@ function KpiEst({c, k, i, a}) {
   );
 }
 
-// Motivos cerrados: Móvil trae el texto de la opción; Hogar, un código sin catálogo (aparte, para no mezclar bases)
+// Motivos cerrados: solo Móvil, que trae el texto de la opción; Hogar trae un código sin catálogo y no se muestra hasta revisarlo
 function Motivos({c, k, idx, titulo, sub}) {
   const {M, st} = c, H = M.NEG.indexOf('Hogar'), Mo = M.NEG.indexOf('Móvil');
-  const ixM = idx.filter((i) => M.D.cubo[i][M.DI.negocio] === Mo), ixH = idx.filter((i) => M.D.cubo[i][M.DI.negocio] === H);
-  const bM = M.sumar(ixM)['mot_' + k], bH = M.sumar(ixH)['mot_' + k];
+  const ixM = idx.filter((i) => M.D.cubo[i][M.DI.negocio] === Mo);
+  const bM = M.sumar(ixM)['mot_' + k];
   return (
     <Panel titulo={titulo} sub={sub + (bM ? ' · Móvil: % sobre ' + f0(bM) + ' encuestas con motivo (puede elegir varios)' : '')}>
-      {bM ? <Paletas items={M.motivos(k, ixM)} base={bM} /> : <p className="vacio">{st.negocio === H ? 'Con el filtro Hogar solo hay motivos en código: ábrelos abajo.' : 'Sin motivos con estos filtros'}</p>}
-      {bH > 0 && (
-        <details className="cods" open={st.negocio === H}>
-          <summary>Hogar: {f0(bH)} encuestas con el motivo en código</summary>
-          <Paletas items={M.motivos(k, ixH)} base={bH} gris />
-          <p className="nota">Hogar entrega el motivo como número y falta el catálogo para traducirlo.</p>
-        </details>
-      )}
+      {bM ? <Paletas items={M.motivos(k, ixM)} base={bM} /> : <p className="vacio">{st.negocio === H ? 'Los motivos de Hogar vienen en código y están en revisión.' : 'Sin motivos con estos filtros'}</p>}
     </Panel>
+  );
+}
+
+// Hallazgo de cobranza: la satisfacción con la información según qué tan clara le pareció al cliente
+function Claridad({c}) {
+  const {M, st} = c, NC = ['No clara · 1–2', 'Neutra · 3', 'Clara · 4–5'];
+  const g = useMemo(() => (window.BASE ? {i: M.porClaridad(st, window.BASE, 'cinf'), t: M.porClaridad(st, window.BASE, 'ctra')} : null), [st]);
+  if (!g) return null;
+  const sat = (x) => { const n = x.reduce((p, q) => p + q, 0); return n >= M.NMIN ? fN(((x[3] + x[4]) / n) * 100, 0) + ' %' : null; };
+  const si = [sat(g.i[2]), sat(g.t[2])], no = [sat(g.i[0]), sat(g.t[0])];
+  return (
+    <div className="hallazgo">
+      <h4 className="sub-t">Hallazgo: la claridad decide la satisfacción</h4>
+      {si[0] && no[0] && <p className="lede-s">Cuando la información le parece <b>clara</b>, el <b>{si[0]}</b> queda satisfecho con ella{si[1] && <> y el {si[1]} con el trato</>}; cuando <b>no es clara</b>, solo el <b>{no[0]}</b>{no[1] && <> y el {no[1]}</>}.</p>}
+      <Divergente grupos={[2, 1, 0].map((i) => ({nombre: NC[i], cuentas: g.i[i]}))} />
+      <p className="nota">Satisfacción con la información (1 a 5) de cada grupo de claridad, encuesta por encuesta.</p>
+    </div>
   );
 }

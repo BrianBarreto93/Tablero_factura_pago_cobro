@@ -46,6 +46,11 @@ Object.keys(M.vistas).forEach((v) => {
   }));
 });
 const st = estadoInicial(M);
+// cruce claridad × satisfacción de cobranza (nov-2026, calculado aparte en pandas): 691 claras, 79,3 % satisfechos con la información
+const BASE = leer('../../data/salida/base.js');
+const cl = M.porClaridad(Object.assign(estadoInicial(M), {meses: [ix('periodo', '202611')]}), BASE, 'cinf')[2], ncl = cl.reduce((p, q) => p + q, 0);
+igual('claridad nov clara n', ncl, 691);
+igual('claridad nov clara % sat', +((cl[3] + cl[4]) / ncl * 100).toFixed(1), 79.3);
 console.log('alarmas del último mes:', M.alarmas(st).length);
 console.log(mal ? '✗ ' + mal + ' de ' + total + ' cifras no cuadran' : '✓ ' + total + ' cifras cuadran con el tablero v5.2');
 process.exit(mal ? 1 : 0);
