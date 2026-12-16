@@ -17,15 +17,15 @@ const pasos = () => [
   {k: 'mes', t: 'Elige los meses',
     x: <>Clic en un mes para verlo solo. <b>Ctrl + clic</b> suma meses y <b>Mayús + clic</b> elige un rango. Con varios meses se suman las encuestas y la variación compara contra el periodo anterior del mismo largo.</>},
   {k: 'negocio', t: 'Hogar, Móvil o los dos',
-    x: <>El negocio elegido toma su color. Las cápsulas <b>Segmento</b>, <b>Región</b>, <b>Casa de cobro</b> y <b>Canal</b> filtran todo el tablero; el nombre sobre el borde se enciende cuando filtran.</>},
+    x: <>El negocio elegido toma su color. Las cápsulas <b>Segmento</b> y <b>Región</b> filtran todo el tablero; el nombre sobre el borde se enciende cuando filtran.</>},
   {k: 'kpis', t: 'Cada indicador con su estudio',
-    x: <>Las tarjetas van agrupadas por estudio: <b>Factura y pago</b> (NPS, CSAT y CES) y <b>Cobranza</b> (CSAT). Cada una trae su variación — <span className="var sube">▲ sube</span> <span className="var baja">▼ baja</span> <span className="var estable">■ dentro del margen</span> — y al hacer clic abre su vista.</>},
+    x: <>Las tarjetas van agrupadas por estudio: <b>Factura y pago</b> (NPS, CSAT y Facilidad) y <b>Cobranza</b> (CSAT). Cada una trae su variación — <span className="var sube">▲ sube</span> <span className="var baja">▼ baja</span> <span className="var estable">■ dentro del margen</span> — y al hacer clic abre su vista.</>},
   {k: 'alertas', t: 'Alarmas',
     x: <>La tarjeta late cuando algo cae más allá del margen de error. Ábrela para ver qué se movió, si es un dato o una hipótesis, y filtrar el tablero a ese segmento con un clic.</>},
-  {k: 'tendencia', t: 'NPS, CES y CSAT mes a mes',
+  {k: 'tendencia', t: 'NPS, Facilidad y CSAT mes a mes',
     x: <>Las tres líneas y, al fondo, las encuestas de cada mes. Elige el estudio arriba a la derecha, oculta una serie desde la leyenda y haz clic en un mes para verlo.</>},
   {k: 'tabla', t: 'La tabla mes a mes',
-    x: <>Una banda por estudio. El círculo <b className="mm-demo">+</b> abre CES y CSAT en sus preguntas. Pasa el cursor por una cifra para ver su base, el margen de error y Hogar frente a Móvil; clic en un indicador para ir a su vista.</>},
+    x: <>Una banda por estudio. El círculo <b className="mm-demo">+</b> abre Facilidad y CSAT en sus preguntas. Pasa el cursor por una cifra para ver su base, el margen de error y Hogar frente a Móvil; clic en un indicador para ir a su vista.</>},
 ];
 
 // ------------------------------------------------------------ línea que recorre el borde de su caja (la mide: sigue al hueco mientras se

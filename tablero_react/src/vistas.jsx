@@ -1,4 +1,5 @@
-// vistas.jsx · Resumen (KPI por estudio que llevan a su vista + tarjeta de Alarmas, tendencia de NPS, CES y CSAT y tabla mes a mes)
+// vistas.jsx · Resumen (KPI por estudio que llevan a su vista + tarjeta de Alarmas, tendencia de NPS, Facilidad y CSAT, tabla mes a mes
+// y dolores generales)
 // y las vistas de estudio Factura, Pago y Cobranza (encabezado con aurora, KPI con anillo, gráficos, dolores de esa vista, voz del
 // cliente y ranking). Las fórmulas están en logica.js.
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -49,13 +50,13 @@ const ultimoCon = (P) => { for (let i = P.length - 1; i >= 0; i--) if (P[i].n) r
 
 // ============================================================ RESUMEN
 const BANDA = [
-  {k: 'fp', t: 'Factura y pago', s: 'NPS · CSAT · CES', ks: ['nps', 'fsat', 'ces1', 'psat', 'ces2']},
+  {k: 'fp', t: 'Factura y pago', s: 'NPS · CSAT · Facilidad', ks: ['nps', 'fsat', 'ces1', 'psat', 'ces2']},
   {k: 'cob', t: 'Cobranza', s: 'CSAT', ks: ['cinf', 'ctra']},
 ];
 const COL_FAM = {nps: 'var(--c-nps)', ces: 'var(--c-ces)', csat: 'var(--c-csat)'};
 export function Resumen({c}) {
   const {M, st, ms, per, onMes, version, alcance, etqM} = c;
-  const [est, setEst] = useState('t');
+  const [est, setEst] = useState('t'), [dv, setDv] = useState('fp');
   const proc = est === 't' ? null : est === 'fp' ? M.FP : M.COB;
   const pt = useMemo(() => M.porMes(st, proc), [st, proc]);
   const series = ['nps', 'ces', 'csat'].map((f) => ({k: f, nombre: M.FAM[f].nombre, color: COL_FAM[f], suf: M.FAM[f].suf, def: M.FAM[f].def,
@@ -77,18 +78,19 @@ export function Resumen({c}) {
           </section>
         ))}
         <section className="est est-al" aria-label="Alarmas">
-          <h3 className="est-t"><span>Alarmas</span><small>los dos estudios</small></h3>
+          <h3 className="est-t"><span>Alarmas</span><small>ambos</small></h3>
           <KpiAlertas c={c} />
         </section>
       </div>
-      <Panel titulo="Tendencia de NPS, CES y CSAT" className="p-tend" tour="tendencia"
-        sub={<>Mes a mes · {alcance} · CES y CSAT combinan las respuestas de sus preguntas{est === 'cob' ? ' · cobranza solo pregunta CSAT' : ''} · clic en un mes para verlo</>}
+      <Panel titulo="Tendencia de NPS, Facilidad y CSAT" className="p-tend" tour="tendencia"
+        sub={<>Mes a mes · {alcance} · Facilidad y CSAT combinan las respuestas de sus preguntas{est === 'cob' ? ' · cobranza solo pregunta CSAT' : ''} · clic en un mes para verlo</>}
         der={<Selector id="tend-est" aria="Estudio" val={est} set={setEst} ops={[['t', 'Ambos estudios'], ['fp', 'Factura y pago'], ['cob', 'Cobranza']]} />}>
         <Tendencia series={series} vol={pt.map((a) => a.n)} per={per} sel={ms} onMes={onMes} nmin={M.NMIN} version={version + est} alto={200} />
       </Panel>
       <Panel titulo="Indicadores mes a mes" className="p-tabla" sub={<>{alcance} · clic en un indicador para abrir su vista</>}>
         <TablaInd c={c} />
       </Panel>
+      <Dolores c={c} vista={dv} herr={<Selector id="dol-est" aria="Estudio de los dolores" val={dv} set={setDv} ops={[['fp', 'Factura y pago'], ['cobranza', 'Cobranza']]} />} />
     </>
   );
 }
@@ -131,7 +133,7 @@ function KpiAlertas({c}) {
 const REGLAS = (
   <>
     Una diferencia cuenta solo si sale del margen de error al 95 % de las dos cifras juntas.<br />
-    <b>Crítica</b>: un indicador, o un negocio, segmento, región, casa de cobro o canal (n ≥ 30), cae frente al periodo anterior; las encuestas caen 50 % o más.<br />
+    <b>Crítica</b>: un indicador, o un negocio, segmento o región (n ≥ 30), cae frente al periodo anterior; las encuestas caen 50 % o más.<br />
     <b>A vigilar</b>: tres meses seguidos bajando o el valor más bajo de la serie; un segmento bajo el total de su estudio; un dolor que sube; encuestas ±25 % frente al promedio.<br />
     <b>Mejora</b>: un indicador sube frente al periodo anterior.
   </>
@@ -240,19 +242,15 @@ export function VistaEstudio({c, v}) {
             </Panel>
           </div>
           <Panel titulo="¿Qué tan fácil es entender la factura?" sub="De 1 a 5, centrado en el 3: a la izquierda lo difícil, a la derecha lo fácil · abajo, la satisfacción con el valor facturado">
-            <div className="g g-2 sin-g"><div><h4 className="sub-t">Facilidad para entender (CES)</h4><Divergente grupos={g5('ces1')} /></div><div><h4 className="sub-t">Satisfacción con el valor facturado</h4><Divergente grupos={g5('fsat')} /></div></div>
+            <div className="g g-2 sin-g"><div><h4 className="sub-t">Facilidad para entender</h4><Divergente grupos={g5('ces1')} /></div><div><h4 className="sub-t">Satisfacción con el valor facturado</h4><Divergente grupos={g5('fsat')} /></div></div>
           </Panel>
-          <div className="g g-2">
-            <Motivos c={c} k="va" idx={idx} titulo="Por qué no cuadran los valores" sub="Motivos de quienes dicen que no" />
-            <Motivos c={c} k="ces1" idx={idx} titulo="Qué cuesta entender de la factura" sub="Motivos de quienes califican 1 a 3" />
-          </div>
         </>
       )}
       {v === 'pago' && (
         <>
           <div className="g g-2">
             <Panel titulo="¿Qué tan fácil es pagar?" sub="De 1 a 5, centrado en el 3 · abajo, la satisfacción con el pago">
-              <h4 className="sub-t">Facilidad para pagar (CES)</h4><Divergente grupos={g5('ces2')} />
+              <h4 className="sub-t">Facilidad para pagar</h4><Divergente grupos={g5('ces2')} />
               <h4 className="sub-t">Satisfacción con el pago</h4><Divergente grupos={g5('psat')} />
             </Panel>
             <Panel titulo="Rapidez y seguridad al pagar" sub="Escala de 1 a 3: el 1 es la respuesta mala; el indicador es el % que da 2 o 3">

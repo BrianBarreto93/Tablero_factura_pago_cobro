@@ -118,7 +118,7 @@ function Tablero() {
     else set({[dim]: st[dim].indexOf(v) >= 0 ? st[dim].filter((x) => x !== v) : st[dim].concat([v])});
   };
   const hayFiltro = st.negocio != null || st.segmento != null || MULTI.some((x) => st[x[0]].length);
-  const limpiar = () => set({negocio: null, segmento: null, region: [], casa: [], canal: []});
+  const limpiar = () => set({negocio: null, segmento: null, region: []});
 
   const pm = useMemo(() => { const o = {}; o[M.FP] = M.porMes(st, M.FP); o[M.COB] = M.porMes(st, M.COB); return o; }, [st]);
   const al = useMemo(() => M.alarmas(st), [st]);
@@ -127,7 +127,7 @@ function Tablero() {
     const g = new Map(M.porDim(M.filas(st, {ignorar: dim}), dim).map((x) => [x.v, x.a.n]));
     return D.valores[dim].map((nom, v) => ({v, etq: nom, n: g.get(v) || 0})).filter((o) => o.etq !== 'No aplica' || o.n);
   };
-  const version = ms.join(',') + '|' + [st.negocio, st.segmento, st.region.join('.'), st.casa.join('.'), st.canal.join('.')].join('|');
+  const version = ms.join(',') + '|' + [st.negocio, st.segmento, st.region.join('.')].join('|');
   const alcance = alcanceTxt(M, st) + (MULTI.some((x) => st[x[0]].length) ? ' · con filtros' : '');
   const c = {M, D, st, set, ms, per: PER, pm, C, al, irA: ir, marca, ancla, onMes, onFiltrar, version, alcance, etqM: etqMeses(PER, ms),
     alertasAbiertas, setAlertas, verGuia: () => setTour(true)};
@@ -159,8 +159,6 @@ function Tablero() {
         </div>
         <Lista nombre="Segmento" todos="Todos" ops={opciones('segmento')} sel={st.segmento == null ? [] : [st.segmento]} onSel={(v) => set({segmento: v.length === 1 ? v[v.length - 1] : null})} />
         <Lista nombre="Región" ops={opciones('region')} sel={st.region} onSel={(v) => set({region: v})} />
-        <Lista nombre="Casa de cobro" ops={opciones('casa')} sel={st.casa} onSel={(v) => set({casa: v})} nota="Solo cobranza tiene casa de cobro." />
-        <Lista nombre="Canal" todos="Todos" ops={opciones('canal')} sel={st.canal} onSel={(v) => set({canal: v})} buscador nota="Canal por el que se enteró del cobro (cobranza)." />
         <AnimatePresence>
           {hayFiltro && (
             <motion.button type="button" className="limpiar" initial={{opacity: 0, scale: 0.8}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0, scale: 0.8}} onClick={limpiar}>

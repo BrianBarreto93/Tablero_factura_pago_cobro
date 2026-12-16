@@ -124,13 +124,16 @@ React 18 + Vite 5 + motion 11, compilado a un solo HTML (`vite-plugin-singlefile
 de Tableau). Sigue el estilo del tablero de Facilidad y Satisfacción (Tablero_Indicadores_CX): banner de Claro con
 «Dirección de experiencia a clientes», dock de vistas flotante a la izquierda (barra abajo en el celular), barra de filtros
 de vidrio con el mes en calendario de un año (Ctrl suma un mes, Mayús elige un rango; Último · Últimos 3 · año · Todo),
-negocio en segmento y cápsulas con el nombre sobre el borde. Pensado para Tableau a **1350 × 750**: la barra va en una fila
+negocio en segmento y cápsulas Segmento y Región con el nombre sobre el borde (casa de cobro y canal
+no son filtros desde v6.1; se ven en el ranking de Cobranza). El tablero dice «Facilidad» donde la encuesta dice CES. Pensado para Tableau a **1350 × 750**: la barra va en una fila
 y los KPI caben enteros en la primera pantalla. También se revisa a 1100 (Avanza), 1000 × 800 y celular.
 
-- **Resumen**: KPI por estudio (Factura y pago: NPS, CSAT y CES de factura, CSAT y CES de pago · Cobranza: CSAT
-  información y trato) que llevan a su vista, tarjeta de **Alertas** (late con críticas y abre el cajón con Filtrar),
-  tendencia de NPS, CES y CSAT, y tabla de indicadores mes a mes (bandas por estudio, +/−, dos meses anteriores,
-  variación en píldora, orden por columna, resumen al pasar el cursor; clic en una fila lleva a su vista).
+- **Resumen**: KPI por estudio (Factura y pago: NPS, CSAT y Facilidad de factura, CSAT y Facilidad de pago · Cobranza: CSAT
+  información y trato), cada estudio sobre su sombreado animado (rojo y azul), que llevan a su vista, tarjeta de **Alertas** (late con críticas y abre el cajón con Filtrar),
+  tendencia de NPS, Facilidad y CSAT con las encuestas del mes en barras (cifra y cambio frente al mes anterior), tabla
+  de indicadores mes a mes (bandas por estudio, +/−, dos meses anteriores, variación en píldora, orden por columna,
+  resumen al pasar el cursor; clic en una fila lleva a su vista) y dolores generales: Factura y pago (los de las vistas
+  Factura y Pago juntos, con NPS y CSAT factura) o Cobranza.
 - **Factura · Pago · Cobranza**: encabezado con la cifra clave, KPI con anillo, gráficos de cada estudio y **Dolores del
   cliente de esa vista** (sale del catálogo del ETL), con resaltado «X sin este dolor» y «Lo que más repiten».
 - **Voces**: nube de palabras y comentarios. **Guía**: recorrido guiado (tecla ?), definiciones y supuestos.

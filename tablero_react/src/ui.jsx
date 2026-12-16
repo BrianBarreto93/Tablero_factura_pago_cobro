@@ -212,11 +212,13 @@ export function Tendencia({series, vol, per, sel, onMes, nmin = 30, alto = 220, 
   lo = Math.max(-100, lo); hi = Math.min(100, Math.max(hi, lo + 20));
   const paso = hi - lo > 60 ? 20 : 10, ticks = [];
   for (let t = Math.ceil(lo / paso) * paso; t <= hi; t += paso) ticks.push(t);
-  const n = per.length, ang = W < 520, pl = 40, ix = 26, pr = ang ? 70 : 104, pt = 16, yB = pt + alto, volH = vol ? 40 : 0, vBot = yB + 8 + volH, H = vBot + 24, ancho = W - pl - ix - pr;
+  const n = per.length, ang = W < 520, pl = 40, ix = 26, pr = ang ? 70 : 104, pt = 16, yB = pt + alto, volH = vol ? 70 : 0, vBot = yB + 8 + volH, H = vBot + 24, ancho = W - pl - ix - pr;
   const X = (i) => pl + ix + (n > 1 ? (i * ancho) / (n - 1) : ancho / 2), Y = (v) => pt + ((hi - v) / (hi - lo)) * alto;
   const col = n > 1 ? ancho / (n - 1) : ancho;
   const vPos = vol ? vol.filter((v) => v > 0) : [], mnV = vPos.length ? Math.min.apply(null, vPos) : 0, mxV = vPos.length ? Math.max.apply(null, vPos) : 1;
-  const hB = volH - 13, altoV = (v) => hB * (mxV > mnV ? 0.3 + (0.7 * (v - mnV)) / (mxV - mnV) : 0.7), bw = Math.min(40, col * 0.5);
+  // barras desde cero: la altura es proporcional a las encuestas (sin exagerar diferencias); arriba, la cifra y el cambio vs el mes anterior
+  const hB = volH - 18, altoV = (v) => Math.max(2, (hB * v) / mxV), bw = Math.min(56, col * 0.55);
+  const varV = (i) => (i > 0 && vol[i - 1] > 0 ? ((vol[i] / vol[i - 1]) - 1) * 100 : null);
   const fin = vis.map((s) => { const u = s.pts[s.pts.length - 1]; return {s, u, y: Y(u.v)}; }).sort((a, b) => a.y - b.y);
   fin.forEach((e, j) => { if (j && e.y - fin[j - 1].y < 24) e.y = fin[j - 1].y + 24; });
   const tipMes = (i) => (
@@ -276,7 +278,11 @@ export function Tendencia({series, vol, per, sel, onMes, nmin = 30, alto = 220, 
               <g key={per[i]} className={sel.indexOf(i) >= 0 ? 'on' : ''}>
                 <motion.rect x={X(i) - bw / 2} width={bw} rx="4"
                   initial={{y: vBot, height: 0}} animate={{y: vBot - altoV(v), height: altoV(v)}} transition={{duration: 0.7, delay: i * 0.04, ease: [0.2, 0.8, 0.2, 1]}} />
-                {col >= 50 && <motion.text x={X(i) + bw / 2 + 5} y={vBot - 2} textAnchor="start" initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: 0.5 + i * 0.03}}>{f0(v)}</motion.text>}
+                {col >= 34 && (
+                  <motion.text x={X(i)} y={vBot - altoV(v) - 4} textAnchor="middle" initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: 0.5 + i * 0.03}}>
+                    {f0(v)}{col >= 80 && varV(i) != null && <tspan className={varV(i) < 0 ? 'baja' : 'sube'} dx="4">{(varV(i) < 0 ? '▼' : '▲') + f0(Math.abs(varV(i))) + ' %'}</tspan>}
+                  </motion.text>
+                )}
               </g>
             ))}
           </g>
@@ -324,7 +330,7 @@ export function Tendencia({series, vol, per, sel, onMes, nmin = 30, alto = 220, 
           );
         })}
       </svg>
-      <p className="pista">{vol ? 'Barras de abajo = encuestas del mes · ' : ''}Punto hueco = menos de {nmin} respuestas{series.length > 1 ? ' · clic en la leyenda para ocultar una serie' : ''}</p>
+      <p className="pista">{vol ? 'Barras de abajo = encuestas del mes y su cambio frente al mes anterior · ' : ''}Punto hueco = menos de {nmin} respuestas{series.length > 1 ? ' · clic en la leyenda para ocultar una serie' : ''}</p>
     </div>
   );
 }

@@ -169,7 +169,9 @@ export function Ranking({M, st, idx, k, dims, onFiltrar, tope = 8}) {
   g.sort(orden === 'n' ? (a, b) => b.r.n - a.r.n : orden === 'peor' ? (a, b) => val(a) - val(b) : (a, b) => val(b) - val(a));
   const vis = todos ? g : g.slice(0, tope), X = (v) => ((v - I.min) / (I.max - I.min)) * 100;
   const nomDim = dims.filter((d) => d[0] === dim)[0][1], u = M.unidad(k);
-  const elegido = (x) => (dim === 'negocio' ? st.negocio === x.v : dim === 'segmento' ? st.segmento === x.v : st[dim].indexOf(x.v) >= 0);
+  // casa de cobro y canal ya no son filtros del tablero: esas filas solo se leen
+  const filtra = dim === 'negocio' || dim === 'segmento' || Array.isArray(st[dim]);
+  const elegido = (x) => (dim === 'negocio' ? st.negocio === x.v : dim === 'segmento' ? st.segmento === x.v : filtra && st[dim].indexOf(x.v) >= 0);
   return (
     <div className="rk">
       <div className="rk-herr">
@@ -184,9 +186,9 @@ export function Ranking({M, st, idx, k, dims, onFiltrar, tope = 8}) {
             const d = tot ? x.r.v - tot.v : 0, poca = x.r.n < M.NMIN, sig = tot && !poca && Math.abs(d) > Math.sqrt(x.r.ic * x.r.ic + tot.ic * tot.ic) / 2;
             const l = I.min < 0 ? Math.min(X(0), X(x.r.v)) : 0, w = I.min < 0 ? Math.abs(X(x.r.v) - X(0)) : X(x.r.v);
             return (
-              <tr key={x.v} className={(poca ? 'poca ' : '') + (elegido(x) ? 'sel' : '')} tabIndex={0} onClick={() => onFiltrar(dim, x.v)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFiltrar(dim, x.v); } }}
-                {...tip(<><div className="t">{x.nombre}</div>{I.corto}: <b>{M.fmt(k, x.r)}</b> ± {fN(x.r.ic, 1)} · n {f0(x.r.n)}<br />{poca ? 'Menos de ' + M.NMIN + ' respuestas: se mueve mucho.' : 'Clic: filtrar el tablero a ' + x.nombre}</>)}>
+              <tr key={x.v} className={(poca ? 'poca ' : '') + (elegido(x) ? 'sel' : '')} tabIndex={filtra ? 0 : undefined} onClick={filtra ? () => onFiltrar(dim, x.v) : undefined}
+                onKeyDown={(e) => { if (filtra && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onFiltrar(dim, x.v); } }}
+                {...tip(<><div className="t">{x.nombre}</div>{I.corto}: <b>{M.fmt(k, x.r)}</b> ± {fN(x.r.ic, 1)} · n {f0(x.r.n)}<br />{poca ? 'Menos de ' + M.NMIN + ' respuestas: se mueve mucho.' : filtra ? 'Clic: filtrar el tablero a ' + x.nombre : ''}</>)}>
                 <td className="rk-n">{x.nombre}{poca && <Marca tipo="ojo">base baja</Marca>}</td>
                 <td className="num">{f0(x.r.n)}</td>
                 <td className="num"><b>{M.fmt(k, x.r)}</b></td>

@@ -4,7 +4,7 @@
 // Chromium viejo de Tableau: sin .at(), replaceAll, flat, flatMap ni Object.fromEntries.
 import {etqCorta, f0, f1, mesC, sgn} from './formato.js';
 
-export const MULTI = [['region', 'Región'], ['casa', 'Casa de cobro'], ['canal', 'Canal']];
+export const MULTI = [['region', 'Región']];
 export const ultimo = (a) => a[a.length - 1];
 const rango = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
 const prop = (x, b) => (b ? {v: (x / b) * 100, n: b, ic: 196 * Math.sqrt(((x / b) * (1 - x / b)) / b)} : null);
@@ -39,11 +39,11 @@ export function motor(D) {
       def: 'Net Promoter Score de factura y pago: % promotores (9–10) − % detractores (0–6). Base: todas las respuestas de recomendación.',
       calc: (a) => { if (!a.nps_val) return null; const p = a.prom / a.nps_val, d = a.det / a.nps_val; return {v: (p - d) * 100, n: a.nps_val, ic: 196 * Math.sqrt((p + d - (p - d) * (p - d)) / a.nps_val)}; }},
     fsat: esc5('fsat', 'CSAT factura', FP, 'factura', 'csat', 'pregunta «CSAT - valor facturado»'),
-    ces1: esc5('ces1', 'CES factura', FP, 'factura', 'ces', 'pregunta «CES - entender el contenido de la factura»: fácil y muy fácil'),
+    ces1: esc5('ces1', 'Facilidad factura', FP, 'factura', 'ces', 'pregunta de facilidad para entender el contenido de la factura: fácil y muy fácil'),
     va: {nombre: 'Valores acordes al plan', corto: 'Valores acordes', proc: FP, vista: 'factura', fam: 'otro', min: 0, max: 100, tipo: 'sino', suf: '%',
       def: '% que responde «Sí» a si los valores de la factura van de acuerdo con su plan. Base: Sí + No.', calc: (a) => prop(a.va_si, a.va_si + a.va_no)},
     psat: esc5('psat', 'CSAT pago', FP, 'pago', 'csat', 'pregunta «CSAT - proceso pago de factura»'),
-    ces2: esc5('ces2', 'CES pago', FP, 'pago', 'ces', 'pregunta «CES - realizar el pago de la factura»: fácil y muy fácil'),
+    ces2: esc5('ces2', 'Facilidad pago', FP, 'pago', 'ces', 'pregunta de facilidad para realizar el pago de la factura: fácil y muy fácil'),
     rap: {nombre: 'Rapidez al pagar', corto: 'Rapidez', proc: FP, vista: 'pago', fam: 'otro', min: 0, max: 100, tipo: 'esc3', suf: '%',
       def: '% que califica 2 o 3 la rapidez del pago (escala de 1 a 3; el 1 es la respuesta mala). Supuesto sin confirmar con negocio.',
       calc: (a) => prop(a.rap_2 + a.rap_3, a.rap_1 + a.rap_2 + a.rap_3)},
@@ -61,7 +61,7 @@ export function motor(D) {
   // NPS, CES y CSAT combinados: aciertos sumados ÷ respuestas sumadas de los indicadores de la familia
   const FAM = {
     nps: {nombre: 'NPS', ks: ['nps'], suf: 'pts', def: 'NPS de factura y pago (cobranza no pregunta recomendación).'},
-    ces: {nombre: 'CES', ks: ['ces1', 'ces2'], suf: '%', def: 'CES combinado: entender la factura y pagarla (fácil y muy fácil). Cobranza no pregunta CES.'},
+    ces: {nombre: 'Facilidad', ks: ['ces1', 'ces2'], suf: '%', def: 'Facilidad combinada: entender la factura y pagarla (fácil y muy fácil). Cobranza no pregunta facilidad.'},
     csat: {nombre: 'CSAT', ks: ['fsat', 'psat', 'cinf', 'ctra'], suf: '%', def: 'CSAT combinado de los estudios elegidos: factura, pago, información del cobro y trato (4 y 5).'},
   };
   function combinar(rs) {
@@ -72,7 +72,7 @@ export function motor(D) {
   const calcFam = (f, a) => (f === 'nps' ? IND.nps.calc(a) : combinar(FAM[f].ks.map((k) => IND[k].calc(a))));
 
   // ---------------------------------------------------------- filtros
-  // st = {meses: [i], negocio: null|i, segmento: null|i, region: [i], casa: [i], canal: [i]}
+  // st = {meses: [i], negocio: null|i, segmento: null|i, region: [i]}
   // o.periodo: null = todos, número = un mes, arreglo = esos meses; si no viene, los meses elegidos. o.proceso: null = los dos.
   function pasa(r, st, o) {
     o = o || {};
@@ -144,6 +144,9 @@ export function motor(D) {
   const DL = D.dolores, DLF = new Map();
   DL.filas.forEach((f) => { if (!DLF.has(f[0])) DLF.set(f[0], []); DLF.get(f[0]).push(f); });
   const VISTAS_DOL = DL.vistas;
+  // Resumen: «Factura y pago» junta los dolores de las vistas Factura y Pago (sin techo «sin ningún dolor»: el ETL no trae uno común)
+  const GENERAL = {fp: {nombre: 'Factura y pago', proceso: 'Factura y pago', rieles: [['nps', 'nps'], ['fsat', 'a']], de: ['factura', 'pago']}};
+  const vistaDol = (v) => VISTAS_DOL[v] || GENERAL[v];
   const COL_RIEL = {nps: [3, 1, 2], a: [4, 5], b: [6, 7]};   // posiciones en [n, prom, det, npsv, a_ok, a_val, b_ok, b_val]
   // valor de un riel a partir de un vector de conteos; [valor, respuestas válidas]
   const riel = (med, v) => (med === 'nps' ? [npsDe(v[3], v[1], v[2]), v[3]] : med === 'a' ? [pctDe(v[4], v[5]), v[5]] : [pctDe(v[6], v[7]), v[7]]);
@@ -160,13 +163,13 @@ export function motor(D) {
     return t;
   }
   function filasDolor(st, vista, rangoD) {
-    const proc = PROC.indexOf(VISTAS_DOL[vista].proceso);
+    const proc = PROC.indexOf(vistaDol(vista).proceso);
     if (rangoD !== 'acum') return filas(st, {proceso: proc});
     const ult = ultimo(st.meses), an = PER[ult].slice(0, 4);   // año corrido hasta el último mes elegido
     return filas(st, {proceso: proc, periodo: null}).filter((i) => { const p = D.cubo[i][0]; return PER[p].slice(0, 4) === an && p <= ult; });
   }
   function calcDolores(idx, vista) {
-    const VI = VISTAS_DOL[vista], rieles = VI.rieles, a = sumar(idx), tv = totalVector(a, rieles);
+    const VI = vistaDol(vista), rieles = VI.rieles, a = sumar(idx), tv = totalVector(a, rieles);
     const s = DL.claves.map(() => [0, 0, 0, 0, 0, 0, 0, 0]);
     idx.forEach((i) => (DLF.get(i) || []).forEach((f) => { const t = s[f[1]]; for (let j = 0; j < 8; j++) t[j] += f[2 + j]; }));
     const tot = rieles.map((x) => riel(x[1], tv)[0]);
@@ -181,7 +184,7 @@ export function motor(D) {
     };
     const porClave = {};
     DL.claves.forEach((k, i) => { porClave[k] = fila(k, s[i]); });
-    const cat = DL.catalogo, ks = Object.keys(cat).filter((k) => cat[k].vista === vista);
+    const cat = DL.catalogo, de = VI.de || [vista], ks = Object.keys(cat).filter((k) => de.indexOf(cat[k].vista) >= 0);
     const dol = ks.map((k) => porClave[k]).filter(Boolean);
     return {n: a.n, tot, rieles, alguno: porClave[DL.alguno[vista]] || null, dol, sinCasos: dol.filter((x) => !x.n).map((x) => x.k)};
   }
@@ -193,7 +196,7 @@ export function motor(D) {
   //  · a vigilar · tres meses seguidos bajando o el valor más bajo de la serie (un mes elegido); un segmento bajo el total;
   //                un dolor que sube; encuestas ±25 % frente al promedio histórico
   //  · mejora · el indicador sube frente al periodo anterior
-  const DIM_AL = [['negocio', 'Negocio'], ['segmento', 'Segmento'], ['region', 'Región'], ['casa', 'Casa de cobro'], ['canal', 'Canal']];
+  const DIM_AL = [['negocio', 'Negocio'], ['segmento', 'Segmento'], ['region', 'Región']];
   const NIVEL = {critica: 0, seguimiento: 1, mejora: 2};
   const SIN_SEG = ['Sin dato', 'No aplica'];
   const ESC = (k) => IND[k].max - IND[k].min;
@@ -291,11 +294,11 @@ export function motor(D) {
   }
 
   return {D, DIMS, DI, MI, V, PER, PROC, NEG, NMIN, FP, COB, IND, KS, FAM, unidad, fmt, combinar, calcFam, pasa, filas, sumar, porDim,
-    porMes, enMeses, corr, motivos, mesParcial, calcDolores, filasDolor, vistas: VISTAS_DOL, catalogo: DL.catalogo, alarmas, DIM_AL};
+    porMes, enMeses, corr, motivos, mesParcial, calcDolores, filasDolor, vistas: VISTAS_DOL, vistaDol, catalogo: DL.catalogo, alarmas, DIM_AL};
 }
 
 // ------------------------------------------------------------ estado inicial y textos del filtro
-export const estadoInicial = (M) => ({meses: [M.PER.length - 1], negocio: null, segmento: null, region: [], casa: [], canal: []});
+export const estadoInicial = (M) => ({meses: [M.PER.length - 1], negocio: null, segmento: null, region: []});
 export function filtrosTxt(M, st) {
   const V = M.V, p = [];
   if (st.negocio != null) p.push(M.NEG[st.negocio]);

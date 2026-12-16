@@ -1,5 +1,14 @@
 # Cambios
 
+## 2026-12-16 · v6.1
+
+- «CES» pasa a «Facilidad» en todo el tablero (KPI, tendencia, tabla, guía y recorrido).
+- Resumen: cada estudio (Factura y pago, Cobranza) sobre un sombreado propio que se mueve lento; dolores generales al
+  final (Factura y pago junta los de Factura y Pago; o Cobranza), como en el tablero anterior.
+- Tendencia: barras de encuestas más altas, desde cero, con la cifra y el cambio frente al mes anterior.
+- Factura: se quitan «Por qué no cuadran los valores» y «Qué cuesta entender de la factura».
+- Se quitan los filtros Casa de cobro y Canal (y sus alarmas por segmento); el ranking de Cobranza los sigue mostrando, sin filtrar.
+
 ## 2026-12-16 · v6.0
 
 - Front nuevo en React (`tablero_react/`) con el estilo de Facilidad y Satisfacción, pensado para Tableau a 1350 × 750.

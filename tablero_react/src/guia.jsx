@@ -19,7 +19,7 @@ export function Guia({c}) {
           <ul className="lista-g">
             <li><b>Menú a la izquierda</b> (abajo en el celular): Resumen, Factura, Pago, Cobranza, Voces y Guía. Teclas <kbd>1</kbd> a <kbd>6</kbd>.</li>
             <li><b>Mes</b>: clic en un mes; <kbd>Ctrl</kbd> + clic suma meses y <kbd>Mayús</kbd> + clic elige un rango. La variación compara contra el periodo anterior del mismo largo.</li>
-            <li><b>Filtros</b>: negocio, segmento, región, casa de cobro y canal filtran todo el tablero, también los comentarios y la descarga.</li>
+            <li><b>Filtros</b>: negocio, segmento y región filtran todo el tablero, también los comentarios y la descarga.</li>
             <li><b>Tarjetas del Resumen</b>: clic para abrir la vista de su estudio. La tarjeta de <b>Alarmas</b> abre el cajón con lo que se movió.</li>
             <li><b>Descarga</b> (botón de la flecha): la base de encuestas en Excel, CSV o Parquet con los filtros activos, sin datos personales.</li>
           </ul>
@@ -43,7 +43,7 @@ export function Guia({c}) {
             </div>
           ))}
         </div>
-        <p className="nota">CES y CSAT del Resumen combinan sus preguntas: aciertos sumados ÷ respuestas sumadas. Cobranza no pregunta NPS ni CES.</p>
+        <p className="nota">Facilidad y CSAT del Resumen combinan sus preguntas: aciertos sumados ÷ respuestas sumadas. Cobranza no pregunta NPS ni facilidad.</p>
       </Panel>
       <Panel titulo="Dolores del catálogo" sub="Lo que el ETL marca hoy, por vista (si el catálogo cambia, esta lista cambia sola)">
         <div className="g g-3 sin-g">

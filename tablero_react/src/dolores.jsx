@@ -10,8 +10,8 @@ import {analizar, similares} from './nube.js';
 import {cfgNube} from './comentarios.js';
 import {Ico, Info, Selector, useTip} from './ui.jsx';
 
-export function Dolores({c, vista}) {
-  const {M, st, C} = c, VI = M.vistas[vista];
+export function Dolores({c, vista, herr}) {
+  const {M, st, C} = c, VI = M.vistaDol(vista);
   const tip = useTip(), [rango, setRango] = useState('meses'), [sel, setSel] = useState(null), [voz, setVoz] = useState(null);
   const R = useMemo(() => M.calcDolores(M.filasDolor(st, vista, rango), vista), [st, vista, rango]);
   const nomR = R.rieles.map((x) => M.IND[x[0]].corto), uR = R.rieles.map((x) => M.unidad(x[0]));
@@ -38,7 +38,7 @@ export function Dolores({c, vista}) {
           <p className="sub">Estudio {VI.proceso} · {R.n ? f0(R.n) + ' encuestas' : 'sin encuestas'} · ordenados por puntos de {nomR[0]} en juego.
             {techo != null && R.tot[0] != null && <> Sin ninguno de estos dolores, el {nomR[0]} sería <b>{fN(techo, 1)}</b> (hoy {fN(R.tot[0], 1)}).</>}</p>
         </div>
-        <Selector id={'dol-r' + vista} aria="Periodo de los dolores" val={rango} set={setRango} ops={[['meses', 'Meses elegidos'], ['acum', 'Año corrido']]} />
+        <div className="dol-herr">{herr}<Selector id={'dol-r' + vista} aria="Periodo de los dolores" val={rango} set={setRango} ops={[['meses', 'Meses elegidos'], ['acum', 'Año corrido']]} /></div>
       </header>
       {lista.length ? (
         <div className={'dol' + (sel ? ' con-sel' : '')} role="list">
@@ -109,7 +109,7 @@ export function Dolores({c, vista}) {
 // ------------------------------------------------------------ «Lo que más repiten» quienes viven un dolor: comentarios casi iguales juntos (×n)
 function Repiten({c, clave, vista, rango, cerrar}) {
   const {M, st, C} = c, bit = C.dlClaves.indexOf(clave), propia = C.dlPropia[clave];
-  const proc = M.PROC.indexOf(M.vistas[vista].proceso);
+  const proc = M.PROC.indexOf(M.vistaDol(vista).proceso);
   const r = useMemo(() => {
     const ult = st.meses[st.meses.length - 1], anio = M.PER[ult].slice(0, 4);
     const enRango = (f) => (rango === 'acum' ? M.PER[f[0]].slice(0, 4) === anio && f[0] <= ult : true);

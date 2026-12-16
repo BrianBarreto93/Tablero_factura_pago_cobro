@@ -1,5 +1,5 @@
 // tabla.jsx · indicadores mes a mes (firma del Resumen), como la tabla de Indicadores CX: una banda por estudio, NPS arriba y los
-// grupos CES y CSAT con el % combinado que se abren con el círculo + / −. Columnas: los dos meses anteriores, el elegido en
+// grupos Facilidad y CSAT con el % combinado que se abren con el círculo + / −. Columnas: los dos meses anteriores, el elegido en
 // negrita, la variación en píldora (rellena si sale del margen de error), la base y el mes a mes. Clic en el encabezado de un mes
 // resalta la columna; clic en un indicador lleva a su vista; el cursor sobre una cifra da n, margen, Hogar/Móvil y r con el NPS.
 import {Fragment, useState} from 'react';
@@ -10,11 +10,11 @@ import {Marca, Spark, Var, useTip} from './ui.jsx';
 export const SECC = (M) => [
   {t: 'Factura y pago', s: 'Encuesta de factura y pago', proc: M.FP, filas: [
     {k: 'nps'},
-    {g: 'ces', t: 'CES · facilidad', ks: ['ces1', 'ces2']},
+    {g: 'ces', t: 'Facilidad', ks: ['ces1', 'ces2']},
     {g: 'csat', t: 'CSAT · satisfacción', ks: ['fsat', 'psat']},
     {g: 'otras', t: 'Otras preguntas', ks: ['va', 'rap', 'seg'], sinValor: true},
   ]},
-  {t: 'Cobranza', s: 'Gestión de cobro · no pregunta NPS ni CES', proc: M.COB, filas: [
+  {t: 'Cobranza', s: 'Gestión de cobro · no pregunta NPS ni facilidad', proc: M.COB, filas: [
     {g: 'csatc', t: 'CSAT · satisfacción', ks: ['cinf', 'ctra']},
     {k: 'clar'},
   ]},
@@ -134,7 +134,7 @@ export function TablaInd({c}) {
           })}
         </tbody>
       </table>
-      <p className="nota tj-pie">NPS en puntos (% promotores − % detractores) · CES y CSAT = % que califica 4 o 5 · el grupo suma las respuestas de sus indicadores · variación frente a {etqAnt || 'el periodo anterior'} (pts o pp) · rellena = fuera del margen de error al 95 % · base baja = menos de {M.NMIN} respuestas</p>
+      <p className="nota tj-pie">NPS en puntos (% promotores − % detractores) · Facilidad y CSAT = % que califica 4 o 5 · el grupo suma las respuestas de sus indicadores · variación frente a {etqAnt || 'el periodo anterior'} (pts o pp) · rellena = fuera del margen de error al 95 % · base baja = menos de {M.NMIN} respuestas</p>
     </div>
   );
 }

@@ -295,9 +295,10 @@ code{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:
 .tm-ejes line{stroke:var(--line);stroke-width:1}
 .tm-ejes text{font:700 10.5px var(--f);fill:var(--ink-3)}
 .tm-vol{pointer-events:none}
-.tm-vol rect{fill:var(--ink-3);opacity:.17}
-.tm-vol .on rect{fill:var(--rojo);opacity:.24}
-.tm-vol text{font:700 10px var(--f);fill:var(--ink-3)}
+.tm-vol rect{fill:var(--ink-3);opacity:.38}
+.tm-vol .on rect{fill:var(--rojo);opacity:.6}
+.tm-vol text{font:800 11px var(--f);fill:var(--ink-2)}
+.tm-vol tspan{font-weight:700;font-size:10px}.tm-vol tspan.baja{fill:var(--rojo-txt)}.tm-vol tspan.sube{fill:var(--ink-3)}
 .tm-vol .on text{fill:var(--rojo-txt)}
 .tm-s,.tm-fin{pointer-events:none}
 .tm-v{font:700 10.5px var(--f);fill:var(--ink-2);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
@@ -470,6 +471,16 @@ code{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:
 .est-t small{font:700 10.5px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .est-k{display:grid;gap:10px;flex:1}
 .est-al .kpi{flex:1}
+/* cada estudio con su sombreado que se mueve lento: rojo = Factura y pago, azul = Cobranza */
+.est{padding:7px 6px 9px;border-radius:18px;position:relative;isolation:isolate}
+.est-fp,.est-cob{--t1:rgba(218,41,28,.13);--t2:rgba(218,41,28,.03);border:1px solid rgba(218,41,28,.16)}
+.est-al{border:1px solid transparent}
+.est-cob{--t1:rgba(47,111,224,.15);--t2:rgba(47,111,224,.03);border-color:rgba(47,111,224,.2)}
+.est-fp::before,.est-cob::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(115deg,var(--t1),var(--t2) 35%,var(--t1) 65%,var(--t2));background-size:260% 100%;background-position:0 50%}
+@media (prefers-reduced-motion:no-preference){.est-fp::before,.est-cob::before{animation:marea 11s ease-in-out infinite alternate}.est-cob::before{animation-delay:-5s}}
+@keyframes marea{to{background-position:100% 50%}}
+.dol-herr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kpi.kpi-s{padding:13px 13px 11px;gap:5px;cursor:pointer;border-radius:20px}
 .kpi.kpi-s .et{font-size:12px;white-space:nowrap}
 .kpi.kpi-s .v{font-size:clamp(24px,2.1vw,34px)}
