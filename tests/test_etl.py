@@ -195,6 +195,53 @@ def test_brm_pregunta_nueva_detiene():
         cargar_brm.armar(enc, cli)
 
 
+def _brm_cobranza():
+    """Una encuesta de Cobranza Móvil Pyme (con guion largo en la pregunta, como la trae BRM) y su cliente."""
+    preg = {"CSAT – INFORMACION BRINDADA": ("2", "No me dijeron cuánto debía"), "CSAT - TRATO Y RESPETO": ("5", None),
+            "CLARIDAD": ("4", None), "CANAL DE COMUNICACIÓN": ("SMS", None), "RECORDATORIO": ("1", None),
+            "SUGERENCIA": (None, "Que llamen menos")}
+    enc = pd.DataFrame([{"UNIQUEID": 3, "ESTUDIO_ESCRITO": "Cobranza Móvil Pyme", "AGRUPACION": p, "RESPUESTAS": r,
+                         "PROFUNDIZACION": pr} for p, (r, pr) in preg.items()])
+    cli = pd.DataFrame([{"UNIQUEID": 3, "ESTUDIO": "Cobranza Móvil Pyme", "BASE": "Base_y", "FECHA_REGISTRADA": "2026-11-05 09:00:00",
+                         "REGION": "REGION ORIENTE", "CIUDAD": "BOGOTA", "USUARIO_CONSULTOR": "LUIS TORRES",
+                         "NOMBRE": "EMPRESA SAS", "REGISTROID": 900123, "TELEFONO_1": "3000000000"}])
+    return enc, cli
+
+
+def test_brm_cobranza_y_copias_identicas():
+    e1, c1 = _brm()
+    e2, c2 = _brm_cobranza()
+    enc = pd.concat([e1, e2, e2], ignore_index=True)   # el lote de cobranza llega dos veces
+    filas, avisos = cargar_brm.armar(enc, pd.concat([c1, c2, c2], ignore_index=True))
+    assert len(filas) == 3 and len(avisos) == 1 and "repetidas idénticas" in avisos[0]
+    c = filas.set_index("ID_GESTION").loc["3"]
+    assert (c.CSAT_NUM, c.CSAT_GRUPO, c.CSAT1_NUM, c.CLARIDAD_NUM, c.CLARIDAD_GRUPO, c.CANAL_COMUNICACION, c.RECORDATORIO) == (
+        "2", "Insatisfecho", "5", "4", "Muy clara", "SMS", "Si")
+    assert (c.CSAT_PROFUNDIZACION1, c.SUGERENCIA) == ("No me dijeron cuánto debía", "Que llamen menos") and pd.isna(c.NPS_NUM)
+    crudo = filas.reindex(columns=COLUMNAS + COLUMNAS_SOLO_LIMPIEZA)
+    d = limpiar(crudo)
+    assert list(d.proceso) == ["Factura y pago", "Factura y pago", "Cobranza"] and d.segmento.iloc[2] == "Corporativo"
+    assert [x["id"] for x in calidad.evaluar(crudo, d) if x["nivel"] == "error"] == []
+    # Una copia con otra nota sí detiene
+    e3 = e2.copy()
+    e3.loc[e3.AGRUPACION == "CLARIDAD", "RESPUESTAS"] = "1"
+    with pytest.raises(SystemExit, match="valores distintos"):
+        cargar_brm.armar(pd.concat([e2, e3]), c2)
+
+
+def test_brm_compara_solo_columnas_del_proceso():
+    """Cobranza no compara (ni vacía) NPS o CES; factura no compara claridad ni canal."""
+    e1, c1 = _brm()
+    e2, c2 = _brm_cobranza()
+    filas, _ = cargar_brm.armar(pd.concat([e1, e2]), pd.concat([c1, c2]))
+    tabla = filas[["ID_GESTION"] + cargar_brm.COMPARAR].copy()
+    tabla.loc[tabla.ID_GESTION == "3", "NPS_NUM"] = "9"
+    tabla.loc[tabla.ID_GESTION == "1", ["CLARIDAD_NUM", "CANAL_COMUNICACION"]] = ["5", "SMS"]
+    assert cargar_brm.comparar(filas, tabla)[1] == []
+    tabla.loc[tabla.ID_GESTION == "3", "CSAT1_PROFUNDIZACION1"] = "texto viejo"
+    assert cargar_brm.comparar(filas, tabla)[1] == [("3", "CSAT1_PROFUNDIZACION1", "texto viejo", None)]
+
+
 def test_brm_compara_sin_saltos_y_detecta_cambios():
     filas, _ = cargar_brm.armar(*_brm())
     tabla = filas[["ID_GESTION"] + cargar_brm.COMPARAR].copy()
@@ -256,7 +303,7 @@ def oracle():
 
 
 def test_tabla_al_dia_con_brm(oracle):
-    """Después de etl.construir, toda encuesta de factura y pago de BRM está en la tabla y con los mismos valores."""
+    """Después de etl.construir, toda encuesta de factura y pago y de cobranza de BRM está en la tabla, con los mismos valores."""
     res = cargar_brm.sincronizar(oracle, escribir=False)
     assert res["brm_encuestas"] > 2000
     assert (res["insertar"], res["celdas_cambiadas"]) == (0, 0), res

@@ -50,6 +50,8 @@ ESTUDIOS = {
     "Factura y Pago Móvil PYME": ("Factura y pago", "Móvil", "Corporativo"),
     "Cobranza Fijo": ("Cobranza", "Hogar", "Masivo"),
     "Cobranza Móvil": ("Cobranza", "Móvil", "Masivo"),
+    "Cobranza Fijo Pyme": ("Cobranza", "Hogar", "Corporativo"),     # desde 2026-12-02, también por BRM
+    "Cobranza Móvil Pyme": ("Cobranza", "Móvil", "Corporativo"),
 }
 PROCESOS = ["Factura y pago", "Cobranza"]
 NEGOCIOS = ["Hogar", "Móvil"]
@@ -58,14 +60,25 @@ SEGMENTOS = ["Masivo", "Corporativo"]   # Corporativo = estudios PYME (pedido de
 # ------------------------------------------------------------------ fuente BRM (desde 2026-11-13)
 # El proveedor alimenta cada mes INVITADO_15.TBL_ENCUESTAS_BRM (una fila por encuesta × pregunta) y
 # TBL_CLIENTES_BRM (una fila por encuesta con los datos del cliente, misma llave UNIQUEID = ID_GESTION).
-# etl/cargar_brm.py las cruza y deja las encuestas de factura y pago en TABLA, que sigue siendo la que lee el tablero.
+# etl/cargar_brm.py las cruza y deja las encuestas de factura y pago y de cobranza en TABLA, que sigue siendo la que
+# lee el tablero. Cobranza entra desde 2026-12-02: antes solo estaba la carga inicial de Excel (sep–oct, Fijo y Móvil).
 BRM_ENCUESTAS = "INVITADO_15.TBL_ENCUESTAS_BRM"
 BRM_CLIENTES = "INVITADO_15.TBL_CLIENTES_BRM"
-BRM_ESTUDIOS = ["Factura y Pago Fijo", "Factura y Pago Móvil", "Factura y Pago Fijo PYME", "Factura y Pago Móvil PYME"]
+BRM_ESTUDIOS = ["Factura y Pago Fijo", "Factura y Pago Móvil", "Factura y Pago Fijo PYME", "Factura y Pago Móvil PYME",
+                "Cobranza Fijo", "Cobranza Móvil", "Cobranza Fijo Pyme", "Cobranza Móvil Pyme"]
 BRM_ORIGEN = "TBL_ENCUESTAS_BRM"   # valor de ARCHIVO_ORIGEN en las filas que carga etl/cargar_brm.py
-# AGRUPACION (pregunta) → (columna de la nota, columna de PROFUNDIZACION). La llave se compara normalizada
-# (mayúsculas, guiones largos como «-», espacios simples). Cuadra 1.620 de 1.620 con lo que ya traía la tabla.
-BRM_PREGUNTAS = {
+# AGRUPACION (pregunta) → (columna de la nota, columna de PROFUNDIZACION), por proceso. La llave se compara normalizada
+# (mayúsculas, guiones largos como «-», espacios simples). Factura y pago cuadra 1.620 de 1.620 con lo que ya traía la
+# tabla; cobranza, 1.234 de 1.234 en notas y canal (sep–oct, revisado el 2026-12-02).
+BRM_PREGUNTAS_COBRANZA = {
+    "CSAT - INFORMACION BRINDADA": ("CSAT_NUM", "CSAT_PROFUNDIZACION1"),
+    "CSAT - TRATO Y RESPETO": ("CSAT1_NUM", "CSAT1_PROFUNDIZACION1"),
+    "CLARIDAD": ("CLARIDAD_NUM", "CLARIDAD_PROFUNDIZACION1"),
+    "CANAL DE COMUNICACIÓN": ("CANAL_COMUNICACION", None),
+    "RECORDATORIO": ("RECORDATORIO", None),
+    "SUGERENCIA": (None, "SUGERENCIA"),
+}
+BRM_PREGUNTAS_FACTURA = {
     "NPS": ("NPS_NUM", "NPS_PROFUNDIZACION1"),
     "CSAT - VALOR FACTURADO": ("CSAT_NUM", None),
     "CSAT - PROCESO PAGO DE FACTURA": ("CSAT1_NUM", None),
@@ -76,10 +89,12 @@ BRM_PREGUNTAS = {
     "EVALUACIÓN RAPIDEZ DEL PAGO": ("RAPIDEZ", "RAPIDEZ_PROFUNDIZACION1"),
     "SUGERENCIA": (None, "SUGERENCIA"),
 }
-BRM_VALORES_ACORDES = {"1": "Si", "2": "No"}   # BRM trae código; la tabla, texto
+BRM_PREGUNTAS_PROCESO = {"Factura y pago": BRM_PREGUNTAS_FACTURA, "Cobranza": BRM_PREGUNTAS_COBRANZA}
+BRM_PREGUNTAS = {**BRM_PREGUNTAS_FACTURA, **BRM_PREGUNTAS_COBRANZA}   # todas (SUGERENCIA es la misma en los dos)
+BRM_VALORES_ACORDES = {"1": "Si", "2": "No"}   # BRM trae código; la tabla, texto (también RECORDATORIO de cobranza)
 
-# Escalas 1–5. Desde la fuente BRM el nombre de cada pregunta viene en AGRUPACION (factura y pago confirmado:
-# CSAT = «valor facturado», CSAT1 = «proceso pago de factura»). Las de cobranza siguen deducidas por los motivos.
+# Escalas 1–5. Desde la fuente BRM el nombre de cada pregunta viene en AGRUPACION. Factura y pago: CSAT = «valor
+# facturado», CSAT1 = «proceso pago de factura». Cobranza: CSAT = «información brindada», CSAT1 = «trato y respeto».
 ESCALAS = {
     #  clave: (columna, proceso, nombre)
     "fsat": ("CSAT_NUM", "Factura y pago", "Satisfacción con el valor facturado"),

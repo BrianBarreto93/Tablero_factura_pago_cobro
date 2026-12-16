@@ -2,7 +2,8 @@
 
 Tablero HTML estático de la encuesta telefónica de experiencia de Factura y pago (Hogar y Móvil) y de Cobranza (Hogar y Móvil).
 El tablero lee una tabla de Oracle, `INVITADO_15.TBL_ENC_FACTURA_PAGO_COBRO`. Desde el 2026-11-13, factura y pago llega a esa
-tabla desde las dos tablas que el proveedor alimenta cada mes (fuente BRM, ver abajo); cobranza sigue con la carga inicial.
+tabla desde las dos tablas que el proveedor alimenta cada mes (fuente BRM, ver abajo); cobranza también, desde
+2026-12-02 (antes solo tenía la carga inicial de Excel de sep–oct).
 
 - Publicado: https://servidor.lan.qwertylab.dev/umm/FACTURACION-PAGOS-COBROS/tablero_Factura.html (reemplazó al tablero de NPS Factura de las encuestas 419/508).
 - Para abrirlo en el equipo basta con doble clic en `tablero/tablero_Factura.html`. Funciona sin servidor y sin internet; la descarga de la base sí necesita servidor.
@@ -47,6 +48,18 @@ Móvil 40,5 → 41,0 (Masivo sigue en 29,7 y 40,5).
 Cada corrida reemplaza solo los meses que encuentra en Oracle. Si el proceso de origen vacía la tabla en un corte futuro,
 el histórico sigue en `data/periodos/`, así que esa carpeta no se borra.
 Un chequeo de calidad en «error» detiene la corrida sin escribir nada, y `etl.publicar` tampoco sube en ese caso.
+
+### Cobranza desde BRM (2026-12-02)
+
+Hasta el 2026-12-02 la sincronización solo leía los estudios de factura y pago, así que cobranza se quedó en la carga
+inicial de Excel (sep–oct, Fijo y Móvil) y **noviembre no aparecía**. Ahora `BRM_ESTUDIOS` también tiene «Cobranza Fijo»,
+«Cobranza Móvil», «Cobranza Fijo Pyme» y «Cobranza Móvil Pyme» (las Pyme van en Corporativo), con sus preguntas en
+`BRM_PREGUNTAS_COBRANZA`: «CSAT - INFORMACION BRINDADA» → `CSAT_NUM`, «CSAT - TRATO Y RESPETO» → `CSAT1_NUM`,
+«CLARIDAD» → `CLARIDAD_NUM`, más el canal, el recordatorio (1/2 → Si/No) y los porqués. Las 1.234 encuestas de
+sep–oct que venían del Excel coinciden celda por celda con BRM. Cada encuesta se compara solo en las columnas de su proceso.
+
+El proveedor cargó dos veces el lote de noviembre en `TBL_ENCUESTAS_BRM` (15.417 respuestas repetidas idénticas,
+todos los estudios). Una copia idéntica se toma una vez y queda como aviso; si las dos copias difieren, la corrida se detiene.
 
 ## Cómo está hecho
 

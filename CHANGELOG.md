@@ -1,5 +1,15 @@
 # Cambios
 
+## 2026-12-02 · v5.2
+
+- Cobranza llega desde BRM (`TBL_ENCUESTAS_BRM`), como factura y pago: aparece noviembre (Fijo 353, Móvil 353) y entran
+  los estudios Cobranza Fijo Pyme y Móvil Pyme (segmento Corporativo) desde septiembre. Antes cobranza solo tenía el Excel
+  de sep–oct. Las encuestas de sep–oct ya cargadas coinciden con BRM (notas, canal, motivos); no se reescriben.
+- `etl/cargar_brm.py`: cada encuesta toma y compara solo las preguntas de su proceso (`CSAT_NUM` es «valor facturado»
+  en factura e «información brindada» en cobranza). Las respuestas repetidas idénticas (doble carga del proveedor en
+  noviembre) se toman una vez, con aviso; si difieren, se detiene como antes.
+- Ayudas de Segmento y Mes del tablero actualizadas.
+
 ## 2026-11-18 · v5.1
 
 - Filtros de la barra de arriba con la selección resaltada, como los filtros de Voces: cada grupo es una cápsula con su
